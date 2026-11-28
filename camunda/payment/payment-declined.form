@@ -1,0 +1,44 @@
+{
+  "components": [
+    {
+      "type": "text",
+      "id": "Text_DeclinedHeading",
+      "text": "## Payment declined"
+    },
+    {
+      "type": "text",
+      "id": "Text_DeclinedAmount",
+      "text": "=\"Your payment of £\" + string(floor(orderTotal)) + \".\" + substring(string(100 + round half up(modulo(orderTotal * 100, 100), 0)), 2) + \" was not accepted.\""
+    },
+    {
+      "type": "text",
+      "id": "Text_DeclinedReason",
+      "text": "=if declineReason = \"INVALID_AMOUNT\" then \"Reason: the order amount was not valid.\" else \"Reason: your payment provider declined the payment.\""
+    },
+    {
+      "type": "text",
+      "id": "Text_OrderKept",
+      "text": "Your order has been kept. You can try again, for example with a different payment method, or cancel the order."
+    },
+    {
+      "type": "radio",
+      "id": "Field_RetryChoice",
+      "key": "retryChoice",
+      "label": "What would you like to do?",
+      "values": [
+        { "label": "Try again", "value": "retry" },
+        { "label": "Cancel my order", "value": "cancel" }
+      ],
+      "validate": { "required": true }
+    }
+  ],
+  "type": "default",
+  "id": "payment-declined",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.52.0"
+  },
+  "schemaVersion": 18
+}
