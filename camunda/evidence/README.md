@@ -9,6 +9,7 @@ Screenshots and data showing our Camunda processes running. Each folder has its 
 | `checkout/` | Checkout & Stock Validation tested on its own | Yunus |
 | `stock-service/` | Stock check service | Tahmid |
 | `payment-service/` | Simulated payment service: success, declined and unavailable | Rohan |
+| `payment-declined-form/` | Payment declined form: retry or cancel | Rohan |
 
 
 *AI was used in an assistive role in writing this document. It was reviewed by our team and changes were made.*
