@@ -101,5 +101,6 @@ The stock service does not have unit tests yet.
 - [Product backlog (Jira)](https://live-team-oq9nzy44.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog)
 - [Camunda evidence](camunda/evidence/)
 - [Traceability check (T14)](docs/T14-Traceability-check.md)
+- [LESR evaluation (PW7)](docs/PW7-LESR-evaluation.md)
 
 *AI was used in an assistive role throughout this document. It was reviewed by our team and changes were made.*
