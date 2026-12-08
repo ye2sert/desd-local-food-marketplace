@@ -1,0 +1,19 @@
+✔ the product list shows every product with its producer, price and stock left (0.739ms)
+✔ a basket from the forms is filled in from the catalogue exactly like the sample basket (0.184083ms)
+✔ the same product chosen twice becomes one line (0.053833ms)
+✔ an empty basket or an unknown product is rejected (0.147583ms)
+✔ the sample basket produces exactly the data the review-order form was tested with (0.115583ms)
+✔ each producer only gets their own items, in basket order (0.153125ms)
+✔ prices add up to the penny (0.09125ms)
+✔ a producer without delivery details falls back to collection (0.043458ms)
+✔ an empty basket or missing producer orders is rejected (0.22175ms)
+✔ every problem the stock service finds becomes a customer-friendly message (0.290334ms)
+✔ a product with no stock left is shown as out of stock (0.085334ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.728916

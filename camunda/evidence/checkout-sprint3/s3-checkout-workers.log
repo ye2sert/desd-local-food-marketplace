@@ -1,0 +1,28 @@
+Checkout workers running – waiting for list-products, identify-producers, determine-delivery, notify-stock-issue and notify-checkout-failed jobs...
+Basket BASKET-3001: showing 5 products
+Basket BASKET-3002: showing 5 products
+Basket BASKET-3001 – stock issues for the customer:
+  - Mature cheddar 400g: only 15 left, you asked for 16
+Basket BASKET-3002: 3 producer(s) involved
+Basket BASKET-3002: order total £36.25
+Basket BASKET-2001: showing 5 products
+Basket BASKET-2001: 2 producer(s) involved
+Basket BASKET-2001: order total £17.05
+Basket BASKET-2002: showing 5 products
+Basket BASKET-2002 – stock issues for the customer:
+  - Mature cheddar 400g: only 15 left, you asked for 16
+Basket BASKET-2002: 3 producer(s) involved
+Basket BASKET-2002: order total £34.45
+Basket BASKET-2003: showing 5 products
+Basket BASKET-2003 – stock issues for the customer:
+  - Sourdough loaf: only 10 left, you asked for 11
+Basket BASKET-2004: showing 5 products
+Basket BASKET-2004 – stock issues for the customer:
+  - Sourdough loaf: only 10 left, you asked for 11
+Basket BASKET-2005: showing 5 products
+Basket BASKET-2005 – Sorry, we can't check stock right now. Please try again later.
+Basket BASKET-2006: showing 5 products
+Basket BASKET-2006: 3 producer(s) involved
+Basket BASKET-2006: order total £36.25
+Basket BASKET-2006: 3 producer(s) involved
+Basket BASKET-2006: order total £32.05

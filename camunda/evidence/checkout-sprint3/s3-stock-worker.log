@@ -1,0 +1,70 @@
+Starting check-stock worker...
+Worker listening for check-stock jobs...
+Received stock-check job: 2251799813692658
+Stock check result: {
+  allInStock: false,
+  stockAvailable: false,
+  stockIssues: [
+    {
+      productId: 'PRD-201',
+      productName: undefined,
+      requested: 16,
+      available: 15,
+      reason: 'Insufficient stock'
+    }
+  ]
+}
+Received stock-check job: 2251799813692666
+Stock check result: { allInStock: true, stockAvailable: true, stockIssues: [] }
+Received stock-check job: 2251799813692774
+Stock check result: { allInStock: true, stockAvailable: true, stockIssues: [] }
+Received stock-check job: 2251799813692848
+Stock check result: {
+  allInStock: false,
+  stockAvailable: false,
+  stockIssues: [
+    {
+      productId: 'PRD-201',
+      productName: undefined,
+      requested: 16,
+      available: 15,
+      reason: 'Insufficient stock'
+    }
+  ]
+}
+Received stock-check job: 2251799813692880
+Stock check result: { allInStock: true, stockAvailable: true, stockIssues: [] }
+Received stock-check job: 2251799813692942
+Stock check result: {
+  allInStock: false,
+  stockAvailable: false,
+  stockIssues: [
+    {
+      productId: 'PRD-301',
+      productName: undefined,
+      requested: 11,
+      available: 10,
+      reason: 'Insufficient stock'
+    }
+  ]
+}
+Received stock-check job: 2251799813693000
+Stock check result: {
+  allInStock: false,
+  stockAvailable: false,
+  stockIssues: [
+    {
+      productId: 'PRD-301',
+      productName: undefined,
+      requested: 11,
+      available: 10,
+      reason: 'Insufficient stock'
+    }
+  ]
+}
+Received stock-check job: 2251799813693060
+Stock service unavailable: ENOENT: no such file or directory, open '/Users/yunus/camunda-demo/desd/camunda/shared/stock.json'
+Received stock-check job: 2251799813693121
+Stock check result: { allInStock: true, stockAvailable: true, stockIssues: [] }
+Received stock-check job: 2251799813693169
+Stock check result: { allInStock: true, stockAvailable: true, stockIssues: [] }
