@@ -1,0 +1,32 @@
+{
+  "PRD-101": {
+    "productName": "Seasonal vegetable box",
+    "category": "Vegetables",
+    "producerId": "PROD-01",
+    "unitPrice": 15.00
+  },
+  "PRD-102": {
+    "productName": "Free-range eggs (12)",
+    "category": "Eggs",
+    "producerId": "PROD-01",
+    "unitPrice": 4.20
+  },
+  "PRD-201": {
+    "productName": "Mature cheddar 400g",
+    "category": "Dairy",
+    "producerId": "PROD-02",
+    "unitPrice": 5.50
+  },
+  "PRD-202": {
+    "productName": "Whole milk 2L",
+    "category": "Dairy",
+    "producerId": "PROD-02",
+    "unitPrice": 1.80
+  },
+  "PRD-301": {
+    "productName": "Sourdough loaf",
+    "category": "Bakery",
+    "producerId": "PROD-03",
+    "unitPrice": 4.25
+  }
+}

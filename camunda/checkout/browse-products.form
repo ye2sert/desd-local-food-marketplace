@@ -1,0 +1,103 @@
+{
+  "id": "browse-products",
+  "type": "default",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "id": "Text_BrowseHeading",
+      "type": "text",
+      "text": "## Browse our local producers\nSearch by product, producer or type of food (for example *cheese*, *eggs* or *bakery*), then add what you want to your basket."
+    },
+    {
+      "id": "Textfield_Search",
+      "type": "textfield",
+      "key": "searchTerm",
+      "label": "Search products"
+    },
+    {
+      "id": "Table_Products",
+      "type": "table",
+      "label": "Products",
+      "rowCount": 10,
+      "dataSource": "=for p in flatten(for p in products return if searchTerm = null or searchTerm = \"\" or contains(lower case(p.productName + \" \" + p.producerName + \" \" + p.category), lower case(searchTerm)) then [p] else []) return {product: p.productName, producer: p.producerName, category: p.category, price: p.price, stock: if p.available > 0 then string(p.available) + \" in stock\" else \"Out of stock\"}",
+      "columns": [
+        {
+          "label": "Product",
+          "key": "product"
+        },
+        {
+          "label": "Producer",
+          "key": "producer"
+        },
+        {
+          "label": "Type",
+          "key": "category"
+        },
+        {
+          "label": "Price",
+          "key": "price"
+        },
+        {
+          "label": "Stock",
+          "key": "stock"
+        }
+      ]
+    },
+    {
+      "id": "Text_NoMatches",
+      "type": "text",
+      "text": "=\"No products match **\" + searchTerm + \"**. Try another word.\"",
+      "conditional": {
+        "hide": "=searchTerm = null or searchTerm = \"\" or count(flatten(for p in products return if contains(lower case(p.productName + \" \" + p.producerName + \" \" + p.category), lower case(searchTerm)) then [p] else [])) > 0"
+      }
+    },
+    {
+      "id": "List_Basket",
+      "type": "dynamiclist",
+      "label": "Your basket",
+      "path": "items",
+      "isRepeating": true,
+      "allowAddRemove": true,
+      "defaultRepetitions": 1,
+      "disableCollapse": true,
+      "components": [
+        {
+          "id": "Select_Product",
+          "type": "select",
+          "key": "productId",
+          "label": "Product",
+          "valuesExpression": "=for p in products return {label: p.productName + \" – \" + p.producerName + \" – \" + p.price, value: p.productId}",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "columns": 12
+          }
+        },
+        {
+          "id": "Number_Quantity",
+          "type": "number",
+          "key": "quantity",
+          "label": "Quantity",
+          "decimalDigits": 0,
+          "increment": "1",
+          "defaultValue": 1,
+          "validate": {
+            "required": true,
+            "min": 1
+          },
+          "layout": {
+            "columns": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "Text_Checkout",
+      "type": "text",
+      "text": "When your basket is ready, select **Complete task** to go to checkout. We check the stock again before you confirm."
+    }
+  ]
+}
