@@ -29,8 +29,8 @@ zeebe.createWorker({
       console.error('Stock service unavailable:', error.message);
 
       return job.error({
-        code: 'STOCK_SERVICE_UNAVAILABLE',
-        message: 'Unable to check stock. Please try again later.'
+        errorCode: 'STOCK_SERVICE_UNAVAILABLE',
+        errorMessage: 'Unable to check stock. Please try again later.'
       });
     }
 
