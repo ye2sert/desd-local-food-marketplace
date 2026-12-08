@@ -3,15 +3,60 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const {
+  listProducts,
+  completeItems,
   identifyProducers,
   determineDelivery,
   stockIssueMessages,
   FALLBACK_DELIVERY,
 } = require('./checkout');
+// The real stock check, so the messages are tested against what it actually returns.
+const { checkStock } = require('../../stock-service/worker');
 
+const shared = (file) => require(path.join(__dirname, '..', '..', 'shared', file));
 const basket = require(path.join(__dirname, '..', 'test-data', 'sample-basket.json'));
 const atReview = require(path.join(__dirname, '..', 'test-data', 'review-order-variables.json'));
-const producers = require(path.join(__dirname, '..', '..', 'shared', 'producers.json'));
+const producers = shared('producers.json');
+const products = shared('products.json');
+const stock = shared('stock.json');
+
+// What the browse and amend forms send: only the product and the quantity.
+const fromForm = (items) => items.map(({ productId, quantity }) => ({ productId, quantity }));
+
+test('the product list shows every product with its producer, price and stock left', () => {
+  const list = listProducts(products, producers, stock);
+  assert.deepStrictEqual(list.map((p) => p.productId), Object.keys(products));
+  assert.deepStrictEqual(list.find((p) => p.productId === 'PRD-102'), {
+    productId: 'PRD-102',
+    productName: 'Free-range eggs (12)',
+    category: 'Eggs',
+    producerId: 'PROD-01',
+    producerName: 'Hollybush Farm',
+    unitPrice: 4.2,
+    price: '£4.20',
+    available: stock['PRD-102'],
+  });
+  assert.strictEqual(listProducts({ X: { productName: 'Jam', producerId: 'P9', unitPrice: 3 } }, {}, {})[0].available, 0);
+});
+
+test('a basket from the forms is filled in from the catalogue exactly like the sample basket', () => {
+  assert.deepStrictEqual(completeItems(fromForm(basket.items), products, producers), basket.items);
+});
+
+test('the same product chosen twice becomes one line', () => {
+  const items = completeItems([
+    { productId: 'PRD-201', quantity: 2 },
+    { productId: 'PRD-301', quantity: 1 },
+    { productId: 'PRD-201', quantity: 3 },
+  ], products, producers);
+  assert.deepStrictEqual(items.map((i) => [i.productId, i.quantity]), [['PRD-201', 5], ['PRD-301', 1]]);
+});
+
+test('an empty basket or an unknown product is rejected', () => {
+  assert.throws(() => completeItems([], products, producers), /no items/);
+  assert.throws(() => completeItems(undefined, products, producers), /no items/);
+  assert.throws(() => completeItems([{ productId: 'PRD-999', quantity: 1 }], products, producers), /Unknown product PRD-999/);
+});
 
 test('the sample basket produces exactly the data the review-order form was tested with', () => {
   const result = determineDelivery(identifyProducers(basket.items), producers);
@@ -52,18 +97,24 @@ test('an empty basket or missing producer orders is rejected', () => {
   assert.throws(() => determineDelivery([], producers), /no producer orders/);
 });
 
-test('stock issues become customer-friendly messages', () => {
-  const messages = stockIssueMessages([
-    { productId: 'PRD-201', productName: 'Mature cheddar 400g', requested: 2, available: 1, reason: 'INSUFFICIENT_STOCK' },
-    { productId: 'PRD-301', productName: 'Sourdough loaf', requested: 1, available: 0, reason: 'OUT_OF_STOCK' },
-    { productId: 'PRD-302', productName: 'Hot cross buns', requested: 1, available: 12, reason: 'OUT_OF_SEASON' },
-    { productId: 'PRD-999', requested: 1, available: 0, reason: 'NOT_FOUND' },
+test('every problem the stock service finds becomes a customer-friendly message', () => {
+  const { stockIssues } = checkStock([
+    { productId: 'PRD-201', quantity: stock['PRD-201'] + 1 },
+    { productId: 'PRD-102', quantity: 0 },
+    { productId: 'PRD-999', quantity: 1 },
+    { productId: 'PRD-301', quantity: 1 },
   ]);
-  assert.deepStrictEqual(messages, [
-    'Mature cheddar 400g: only 1 left, you asked for 2',
-    'Sourdough loaf: out of stock',
-    'Hot cross buns: out of season, not available at the moment',
-    'PRD-999: no longer available',
+  assert.deepStrictEqual(stockIssueMessages(stockIssues, products), [
+    `Mature cheddar 400g: only ${stock['PRD-201']} left, you asked for ${stock['PRD-201'] + 1}`,
+    'Free-range eggs (12): please choose a quantity of 1 or more',
+    'PRD-999: not available at the moment (out of season or no longer sold)',
   ]);
+});
+
+test('a product with no stock left is shown as out of stock', () => {
+  assert.deepStrictEqual(
+    stockIssueMessages([{ productId: 'PRD-301', requested: 1, available: 0, reason: 'Insufficient stock' }], products),
+    ['Sourdough loaf: out of stock'],
+  );
   assert.deepStrictEqual(stockIssueMessages(undefined), []);
 });

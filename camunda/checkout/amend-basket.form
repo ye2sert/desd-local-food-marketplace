@@ -1,0 +1,71 @@
+{
+  "id": "amend-basket",
+  "type": "default",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "schemaVersion": 18,
+  "components": [
+    {
+      "id": "Text_AmendHeading",
+      "type": "text",
+      "text": "## Change your basket\nBasket **{{basketId}}**. Lower a quantity, swap a product, remove a line with its **×** button, or add another product."
+    },
+    {
+      "id": "Text_StockProblems",
+      "type": "text",
+      "text": "=\"**We can't supply everything you asked for:**\\n\\n- \" + string join(stockMessages, \"\\n- \")",
+      "conditional": {
+        "hide": "=allInStock = true or stockMessages = null"
+      }
+    },
+    {
+      "id": "List_Basket",
+      "type": "dynamiclist",
+      "label": "Your basket",
+      "path": "items",
+      "isRepeating": true,
+      "allowAddRemove": true,
+      "defaultRepetitions": 1,
+      "disableCollapse": true,
+      "components": [
+        {
+          "id": "Select_Product",
+          "type": "select",
+          "key": "productId",
+          "label": "Product",
+          "valuesExpression": "=for p in products return {label: p.productName + \" – \" + p.producerName + \" – \" + p.price, value: p.productId}",
+          "validate": {
+            "required": true
+          },
+          "layout": {
+            "columns": 12
+          }
+        },
+        {
+          "id": "Number_Quantity",
+          "type": "number",
+          "key": "quantity",
+          "label": "Quantity",
+          "decimalDigits": 0,
+          "increment": "1",
+          "defaultValue": 1,
+          "validate": {
+            "required": true,
+            "min": 1
+          },
+          "layout": {
+            "columns": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "Checkbox_ContinueCheckout",
+      "type": "checkbox",
+      "key": "continueCheckout",
+      "label": "Check stock again with my changes",
+      "description": "Untick this to cancel your checkout.",
+      "defaultValue": true
+    }
+  ]
+}

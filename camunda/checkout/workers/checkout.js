@@ -7,6 +7,51 @@ const toPounds = (pence) => pence / 100;
 
 const FALLBACK_DELIVERY = 'Collection from producer';
 
+const formatPounds = (pounds) => `£${pounds.toFixed(2)}`;
+const producerNameOf = (producers, producerId) => producers[producerId]?.producerName ?? producerId;
+
+// list-products: the catalogue the customer browses and searches, with the stock left now.
+function listProducts(products, producers, stock) {
+  return Object.entries(products).map(([productId, product]) => ({
+    productId,
+    productName: product.productName,
+    category: product.category,
+    producerId: product.producerId,
+    producerName: producerNameOf(producers, product.producerId),
+    unitPrice: product.unitPrice,
+    price: formatPounds(product.unitPrice),
+    available: stock[productId] ?? 0,
+  }));
+}
+
+// The browse and amend forms only send productId and quantity, so fill in the product,
+// producer and price from the catalogue. A product chosen twice becomes one line.
+function completeItems(items, products, producers) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('The basket has no items');
+  }
+  const byProduct = new Map();
+  for (const { productId, quantity } of items) {
+    const product = products[productId];
+    if (!product) {
+      throw new Error(`Unknown product ${productId}`);
+    }
+    if (byProduct.has(productId)) {
+      byProduct.get(productId).quantity += quantity;
+      continue;
+    }
+    byProduct.set(productId, {
+      productId,
+      productName: product.productName,
+      producerId: product.producerId,
+      producerName: producerNameOf(producers, product.producerId),
+      quantity,
+      unitPrice: product.unitPrice,
+    });
+  }
+  return [...byProduct.values()];
+}
+
 // identify-producers: group the basket by producer, keeping the order producers first appear in.
 function identifyProducers(items) {
   if (!Array.isArray(items) || items.length === 0) {
@@ -45,19 +90,20 @@ function determineDelivery(producerOrders, producers) {
   return { producerOrders: withDelivery, orderTotal: toPounds(totalPence) };
 }
 
-// notify-stock-issue: one customer-friendly line per stock problem found by check-stock.
-function stockIssueMessages(stockIssues) {
+// notify-stock-issue: one customer-friendly line per problem found by check-stock.
+// The reasons are the ones the stock service (camunda/stock-service/worker.js) returns.
+function stockIssueMessages(stockIssues, products = {}) {
   return (stockIssues ?? []).map((issue) => {
-    const name = issue.productName ?? issue.productId;
+    const name = issue.productName ?? products[issue.productId]?.productName ?? issue.productId;
     switch (issue.reason) {
-      case 'INSUFFICIENT_STOCK':
-        return `${name}: only ${issue.available} left, you asked for ${issue.requested}`;
-      case 'OUT_OF_STOCK':
-        return `${name}: out of stock`;
-      case 'OUT_OF_SEASON':
-        return `${name}: out of season, not available at the moment`;
-      case 'NOT_FOUND':
-        return `${name}: no longer available`;
+      case 'Insufficient stock':
+        return issue.available > 0
+          ? `${name}: only ${issue.available} left, you asked for ${issue.requested}`
+          : `${name}: out of stock`;
+      case 'Product unavailable or out of season':
+        return `${name}: not available at the moment (out of season or no longer sold)`;
+      case 'Invalid quantity':
+        return `${name}: please choose a quantity of 1 or more`;
       default:
         return `${name}: not available in the quantity requested`;
     }
@@ -67,6 +113,8 @@ function stockIssueMessages(stockIssues) {
 const CHECKOUT_FAILED_MESSAGE = "Sorry, we can't check stock right now. Please try again later.";
 
 module.exports = {
+  listProducts,
+  completeItems,
   identifyProducers,
   determineDelivery,
   stockIssueMessages,

@@ -34,7 +34,7 @@ A customer buys products from one or more local producers in a single order. The
 |---|---|
 | `bpmn/` | Strategic BPMN models (Sprint 1 and Sprint 2) and an early checkout draft |
 | `istar/` | i* Strategic Dependency (SD) and Strategic Rationale (SR) models |
-| `camunda/checkout/` | Checkout & Stock Validation process, review form, test data and workers |
+| `camunda/checkout/` | Checkout & Stock Validation process, browse, amend-basket and review forms, test data and workers |
 | `camunda/payment/` | Payment & Order Processing process, payment form and workers |
 | `camunda/payment-service/` | Simulated payment service worker (`request-payment`) |
 | `camunda/stock-service/` | Stock check service worker (`check-stock`) |
@@ -71,10 +71,10 @@ Install **Node.js**, then start each worker in its own terminal from the reposit
 Leave all four running.
 
 ### 4. Run the whole flow
-1. Deploy `camunda/checkout/checkout-stock-validation.bpmn` and `camunda/checkout/review-order.form`.
+1. Deploy `camunda/checkout/checkout-stock-validation.bpmn` with `camunda/checkout/browse-products.form`, `camunda/checkout/amend-basket.form` and `camunda/checkout/review-order.form`.
 2. Deploy `camunda/payment/payment-order-processing.bpmn` and `camunda/payment/enter-payment-details.form`.
 3. Start the checkout process with the variables in `camunda/checkout/test-data/sample-basket.json`.
-4. In Tasklist, open **Review and confirm order**, tick the confirmation box and complete the task. The instance ends at **Order ready for payment**.
+4. In Tasklist, open **Browse or search products**: the basket is already filled, so complete the task. Then open **Review and confirm order**, tick the confirmation box and complete the task. The instance ends at **Order ready for payment**.
 5. In Operate, open the finished checkout instance and click **Copy variables**.
 6. Start the payment process with those variables.
 7. In Tasklist, open **Enter payment details**, choose a payment method, keep the sandbox token and complete the task.

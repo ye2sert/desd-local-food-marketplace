@@ -28,14 +28,14 @@ The brief says a major functionality needs six things. Checkout has all six:
 | Registered producers | Not active in this process; their products and stock are read. They are notified later in Payment & Order Processing |
 
 ## 4. Trigger, inputs and outputs
-**Trigger:** the customer proceeds to checkout with a non-empty basket.
+**Trigger:** the customer starts shopping. They can start with a basket they filled earlier.
 
-**Inputs:** basket items · requested quantities · product availability and stock levels · producer details (including delivery/collection options)
+**Inputs:** product catalogue · basket items · requested quantities · product availability and stock levels · producer details (including delivery/collection options)
 
 **Outputs:** validated basket/order · list of producers involved · delivery or collection arrangement per producer · subtotal per producer · order total · confirmation that the order can move to payment
 
 ## 5. Main flow
-1. Customer goes to checkout.
+1. Customer browses or searches the products and fills the basket (US11, added in Sprint 3), then goes to checkout.
 2. System checks stock for every item.
 3. Is everything in stock?
    - **No:** customer is told and amends the basket, then back to step 2.
@@ -63,7 +63,7 @@ The brief says a major functionality needs six things. Checkout has all six:
 - One basket can contain products from several producers; the order is grouped by producer.
 
 ## 8. Where my part starts and ends
-- **Starts:** customer clicks checkout.
+- **Starts:** customer starts shopping: browses or searches the products and fills the basket (US11, added in Sprint 3).
 - **Ends:** order confirmed and ready for payment.
 - **Not my part:** payment, splitting the order by producer, reducing stock, telling producers, the 5% commission. These are all in Payment & Order Processing (Mackenzie).
 
@@ -81,7 +81,7 @@ Checkout calculates the total and shows it to the customer before they confirm (
 ## 9. Traceability
 | Use Case 2 requirement | Step | User story | BPMN element |
 |---|---|---|---|
-| "adds products from one or more producers to their basket" | before 1 | US1, US11 | Customer pool: Fill basket (strategic BPMN) |
+| "adds products from one or more producers to their basket" | 1 | US1, US11 | Show products, Browse or search products (operational BPMN); Customer pool: Fill basket (strategic BPMN) |
 | "the system checks that all selected products are still available in the requested quantities" | 2–3 | US2 | Check stock for each item, All items in stock? |
 | "the customer is informed and asked to amend the order" | 3 (No) | US3 | Inform customer of stock issue, Amend basket |
 | "identifies the producers involved" | 4 | US4 | Identify producers involved |
