@@ -1,4 +1,5 @@
-// AI was used in an assistive role in writing this code; it was reviewed and tested by me.
+// AI was used in an assistive role in writing this code.
+// Review and test before marking as complete.
 
 const { Camunda8 } = require('@camunda8/sdk');
 const { checkStock } = require('./worker.js');
@@ -19,7 +20,19 @@ zeebe.createWorker({
     console.log('Received stock-check job:', job.key);
 
     const items = job.variables.items || [];
-    const result = checkStock(items);
+
+    let result;
+
+    try {
+      result = checkStock(items);
+    } catch (error) {
+      console.error('Stock service unavailable:', error.message);
+
+      return job.error(
+        'STOCK_SERVICE_UNAVAILABLE',
+        'Unable to check stock. Please try again later.'
+      );
+    }
 
     console.log('Stock check result:', result);
 
