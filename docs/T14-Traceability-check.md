@@ -7,48 +7,50 @@ Sprint 2 plan, T14: "i* → strategic BPMN → operational BPMN → Camunda".
  
 | Level | File | Note |
 |---|---|---|
-| i* | `istar/SR.txt` (PW2) | The 14 dependencies are inside the SR model. |
+| i* | `istar/SR.txt` (PW2) | The 14 dependencies are inside the SR model. All four actors are expanded (T20), so each dependency starts or ends at an element inside its actor. |
 | Strategic BPMN | `bpmn/BPMN sprint 2.bpmn` | Called strategic in the root README. IDs in [brackets]. |
 | Operational BPMN | `camunda/checkout/checkout-stock-validation.bpmn` (PW3), `camunda/payment/payment-order-processing.bpmn` (PW4) | IDs in [brackets]. |
 | Camunda | job types in the two BPMN files; workers in `camunda/stock-service/`, `camunda/checkout/workers/`, `camunda/payment/workers/`, `camunda/payment-service/`; forms `review-order.form` and `enter-payment-details.form`; evidence in `camunda/evidence/` | Job type names in `code`. |
  
- 
+
  
 Method: no lecture defines a traceability procedure, so this uses the brief's wording and the Week 12 lab's instruction to relate the i* models to the BPMN models. Each i* element was looked up by name in each file. "Traced" means a step, job, form or data file carries out or supports the i* element. It does not mean a dependency is a BPMN message (the Week 12 slides say it is not). I read the files and the evidence folder.
+
+Repeated on 7 Dec 2026 (T21) against the files on `main` on that date, with the expanded SR from T20. Every [ID] in this file was looked up in the BPMN files and every file path and job type in the repo. T18 (call activity between checkout and payment) is included in this version. Items still to land in Sprint 3 (PW6d amend form, T22 SD refinement) are not in `main` yet, so rows that depend on them are marked as such and should be re-run after they merge.
  
 ## 1. Actors
  
 | i* actor | Strategic BPMN | Operational BPMN | Result |
 |---|---|---|---|
 | Customer | Pool "Customer" | No pool. Customer steps are user tasks, for example [Task_ConfirmOrder], [Task_EnterPaymentDetails] | Match, shown as user tasks |
-| Local Food Marketplace | Pool "Local Food Marketplace" | Pools "Marketplace – Checkout & Stock Validation" and "Marketplace – Payment & Order Processing" | Match (two processes, not linked yet) |
-| Payment gateway (sandbox) | Pool "Payment gateway (sandbox)" | Pool "Payment gateway (sandbox)" | Match (fixed, F1) |
-| Producer (one of 40 SMEs) | Pool "Local producers (each of the 40 SMEs)" | Pool "Producer" (payment only) | Match, wording differs only |
+| Local Food Marketplace | Pool "Local Food Marketplace" | Pools "Marketplace – Checkout & Stock Validation" and "Marketplace – Payment & Order Processing" | Match (two processes, linked by a call activity, T18) |
+| Payment gateway (sandbox) | Pool "Payment gateway (sandbox)" | Pool "Payment gateway (sandbox)" (payment BPMN, no steps inside it) | Match (fixed, F1) |
+| Producer (one of 40 SMEs) | Pool "Local producers (each of the 40 SMEs)" | Pool "Producer" (payment BPMN only, no steps inside it) | Match, wording differs only |
  
 ## 2. Dependencies in the SR (14)
  
-| # | Dependency (depender, dependum, dependee) | Strategic BPMN | Operational BPMN | Camunda | Result |
+| # | Dependency: depender (element), dependum, dependee (element) | Strategic BPMN | Operational BPMN | Camunda | Result |
 |---|---|---|---|---|---|
-| 1 | Customer, Stock availability confirmed (goal), Check stock | [C_Unav] "Items unavailable"; [M_Stk] "In stock?" | [Gateway_StockCheck]; [Task_InformCustomer] | `notify-stock-issue`; evidence `checkout-06-out-of-stock.png` | Traced |
-| 2 | Check stock, Amend the order (task), Customer | [C_Amend] "Amend basket"; [C_Resub] | [Task_AmendBasket]; [Gateway_0asiv9h] "Continue with order?" | User task with no form yet (amend form is Sprint 3) | Traced; no form (F8) |
-| 3 | Customer, Delivery or collection time (resource), Order handed over | [C_DelivC] "Delivery or collection time"; [M_SendHO] | [Task_DetermineArrangements] gives a method, no time | `determine-delivery` sets `deliveryMethod`; shown in `review-order.form` | Partly: method only, no time (F5) |
-| 4 | Create and split order, Confirm the purchase (task), Customer | [C_Confirm] "Confirm purchase" | [Task_ConfirmOrder] "Review and confirm order"; [Gateway_10guzpw] | `review-order.form`, variable `orderConfirmed` | Traced |
-| 5 | Customer, Order confirmed (goal), Confirm order to customer | [C_OrdConf]; [M_Conf2] | [Task_SendConfirmation] | `send-order-confirmation` (logs the message only) | Traced; log only |
-| 6 | Take card payment, Payment details (resource), Customer | [C_Pay] "Enter payment details"; [M_Rcv] | [Task_EnterPaymentDetails] | `enter-payment-details.form`: `paymentMethod`, sandbox `paymentToken` | Traced |
-| 7 | Take card payment, Payment decision made (goal), Payment gateway | [G_Check]; [G_Gw] "Approved?" | [Task_RequestPayment]; [Gateway_PaymentResult] | `request-payment`; the service returns SUCCESS only in Sprint 2 | Partly: no declined result yet (F6) |
-| 8 | Take card payment, Payment status (resource), Payment gateway | [M_Chk] "Check payment status"; [G_SStart], [G_SEnd] | [Task_FlagForAdmin] "Flag for administrator to check payment status"; [Task_NotifyCustomerFailure] "Tell customer payment is pending" | `flag-payment-for-admin`, `notify-customer-payment-pending` | Partly: an administrator checks the status, there is no automated status call (F6) |
-| 9 | Payment gateway, Payment request (resource), Take card payment | [M_Ask__send]; [G_Start] | [Task_RequestPayment] | `request-payment` | Traced |
-| 10 | Producer, Adequate notice (48 hours) (quality), Producer gets adequate notice | [M_Ident__n] "Check the 48 hours' notice can be met" | Text annotation on [Task_NotifyProducers]: "Producers get at least 48 hours' notice" | `notify-producer` sets a required-by date at least 48 hours ahead (`LEAD_TIME_HOURS` in `logic.js`) | Traced |
-| 11 | Producer, Order details (resource), Show order in producer's list | [M_Notify__a]; [P_Read] | [Task_NotifyProducers]; [Task_SplitOrder] | `split-order-by-producer`; `notify-producer` message holds only that producer's items | Traced |
-| 12 | Arrange delivery, Order prepared for handover (goal), Producer | [P_Prep]; [P_Ready]; [M_RR] | None | None | Not traced (F5) |
-| 13 | Arrange collection (A3), Hand over order to customer (task), Producer | [P_Coll] "Hand over at the farm"; [P_Deliver]; [M_RHO] | None | None | Not traced (F5) |
-| 14 | Stock levels, Up-to-date stock levels (resource), Producer | None in Sprint 2 (the producer's "Update stock" task is only in the Sprint 1 file) | None | Stock is read and updated in `camunda/shared/stock.json`; nothing models the producer updating it | Not traced |
+| 1 | Customer (Go to checkout), Stock availability confirmed (goal), Marketplace (Check stock) | [C_Unav] "Items unavailable"; [M_Stk] "In stock?" | [Gateway_StockCheck]; [Task_InformCustomer] | `notify-stock-issue`; evidence `checkout-06-out-of-stock.png` | Traced |
+| 2 | Marketplace (Check stock), Amend the order (task), Customer (Amend basket) | [C_Amend] "Amend basket"; [C_Resub] | [Task_AmendBasket]; [Gateway_0asiv9h] "Continue with order?" | User task with no form yet (amend form is Sprint 3) | Traced; no form (F8) |
+| 3 | Customer (Receive or collect the food), Delivery or collection time (resource), Marketplace (Order handed over) | [C_DelivC] "Delivery or collection time"; [M_SendHO] | [Task_DetermineArrangements] gives a method, no time | `determine-delivery` sets `deliveryMethod`; shown in `review-order.form` | Partly: method only, no time (F5) |
+| 4 | Marketplace (Create and split order), Confirm the purchase (task), Customer (Review and confirm the purchase) | [C_Confirm] "Confirm purchase" | [Task_ConfirmOrder] "Review and confirm order"; [Gateway_10guzpw] | `review-order.form`, variable `orderConfirmed` | Traced |
+| 5 | Customer (Receive order confirmation), Order confirmed (goal), Marketplace (Confirm order to customer) | [C_OrdConf]; [M_Conf2] | [Task_SendConfirmation] | `send-order-confirmation` (logs the message only) | Traced; log only |
+| 6 | Marketplace (Take card payment), Payment details (resource), Customer (Enter payment details) | [C_Pay] "Enter payment details"; [M_Rcv] | [Task_EnterPaymentDetails] | `enter-payment-details.form`: `paymentMethod`, sandbox `paymentToken` | Traced |
+| 7 | Marketplace (Take card payment), Payment decision made (goal), Payment gateway (Payment approved or declined) | [G_Check]; [G_Gw] "Approved?" | [Task_RequestPayment]; [Gateway_PaymentResult] "Payment result?" with the `paymentStatus = "SUCCESS"` condition; [Task_RetryOrCancel] on a decline | `request-payment`; `decidePayment` returns SUCCESS or DECLINED (T24); `payment-declined.form` | Traced |
+| 8 | Marketplace (Take card payment), Payment status (resource), Payment gateway (Look up the payment) | [M_Chk] "Check payment status"; [G_SStart], [G_SEnd] | [Task_FlagForAdmin] "Flag for administrator to check payment status"; [Task_NotifyCustomerFailure] "Tell customer payment is pending" | `flag-payment-for-admin`, `notify-customer-payment-pending` | Partly: an administrator checks the status, there is no automated status call (F6) |
+| 9 | Payment gateway (Check the payment), Payment request (resource), Marketplace (Take card payment) | [M_Ask__send]; [G_Start] | [Task_RequestPayment] | `request-payment` | Traced |
+| 10 | Producer (Prepare the products), Adequate notice (48 hours) (quality), Marketplace (Producer gets adequate notice) | [M_Ident__n] "Check the 48 hours' notice can be met" | Text annotation on [Task_NotifyProducers]: "Producers get at least 48 hours' notice" | `notify-producer` sets a required-by date at least 48 hours ahead (`LEAD_TIME_HOURS` in `logic.js`) | Traced |
+| 11 | Producer (Read the order), Order details (resource), Marketplace (Show order in producer's list) | [M_Notify__a]; [P_Read] | [Task_NotifyProducers]; [Task_SplitOrder] | `split-order-by-producer`; `notify-producer` message holds only that producer's items | Traced |
+| 12 | Marketplace (Arrange delivery), Order prepared for handover (goal), Producer (Prepare the products) | [P_Prep]; [P_Ready]; [M_RR] | None | None | Not traced (F5) |
+| 13 | Marketplace (Arrange collection), Hand over order to customer (task), Producer (Hand over at the farm) | [P_Coll] "Hand over at the farm"; [P_Deliver]; [M_RHO] | None | None | Not traced (F5) |
+| 14 | Marketplace (Stock levels), Up-to-date stock levels (resource), Producer (Update stock levels) | None in Sprint 2 (the producer's "Update stock" task is only in the Sprint 1 file) | None | Stock is read and updated in `camunda/shared/stock.json`; nothing models the producer updating it | Not traced |
  
 ## 3. SR elements
  
 | i* element | Strategic BPMN | Operational BPMN | Camunda | Result |
 |---|---|---|---|---|
-| Process customer order (root task) | Marketplace pool | Two processes, checkout then payment | Started by hand; linking is planned for Sprint 3 (main README) | Traced, not linked (F10) |
+| Process customer order (root task) | Marketplace pool | Two processes, checkout then payment | [Call_PaymentOrderProcessing] "Payment & Order Processing" in the checkout BPMN calls `PaymentOrderProcessing` (T18). Not yet run in Camunda; PW9 tests it | Traced (F10) |
 | Check stock (task) | [M_Check] | [Task_CheckStock] | `check-stock` (`camunda/stock-service/camunda-worker.js`) | Traced |
 | Stock levels (resource) | [DS_Stock] | [DataStoreReference_1fzlofz] "Stock levels" (checkout), [DataStore_Products] "Stock levels" (payment) | One file, `camunda/shared/stock.json`, used by `check-stock` and `update-stock` | Traced |
 | Create and split order (task) | [M_Order] with [M_Order__o], [M_Order__sp] | [Task_CreateOrder], [Task_SplitOrder] | `create-order`, `split-order-by-producer` | Traced |
@@ -66,14 +68,38 @@ Method: no lecture defines a traceability procedure, so this uses the brief's wo
 | Arrange collection (A3) (task) | [M_Col]; [P_Coll] | [Task_DetermineArrangements] | `determine-delivery`: "Collection from Chew Valley farm shop" | Partly (F5) |
 | Producer gets adequate notice, 48 hours (quality) | [M_Ident__n] | Text annotation on [Task_NotifyProducers] | `notify-producer` (48 hours) | Traced |
 | Every producer can be reached (quality) | [M_Notify__g] "Producer uses the platform?" | None | None | Not traced (F3) |
+| Customer: Buy local food from one or more producers (root task) | Pool "Customer" [Process_Customer] | No pool. Customer steps are user tasks in both processes | Starts in checkout; the two processes are not linked yet (Sprint 3) | Partly: pool level only |
+| Customer: Browse or search products (task) | [C_Browse] | None. Checkout starts when the basket is submitted | None | Not traced (F12) |
+| Customer: Add products to basket (task) | [C_Basket] | None | None | Not traced (F12) |
+| Customer: Go to checkout (task) | [C_Send] | [StartEvent_Checkout] "Customer proceeds to checkout" | Start of the checkout process | Traced |
+| Customer: Amend basket (task) | [C_Amend] | [Task_AmendBasket] | User task with no form yet (Sprint 3) | Traced; no form (F8) |
+| Customer: Review and confirm the purchase (task) | [C_Review], [C_Confirm] | [Task_ConfirmOrder] "Review and confirm order" | `review-order.form`, variable `orderConfirmed` | Traced |
+| Customer: Enter payment details (task) | [C_Pay] | [Task_EnterPaymentDetails] | `enter-payment-details.form` | Traced |
+| Customer: Receive order confirmation (task) | [C_OrdConf] | Sent by [Task_SendConfirmation]; no customer step | `send-order-confirmation` logs the message only | Partly: sent, not shown to the customer |
+| Customer: Receive or collect the food (task) | [C_Receive] | None | None | Not traced (F12) |
+| Producer: Supply customer orders (root task) | Pool "Local producers" [Process_Producers] | Pool "Producer" in the payment BPMN, no steps inside it | None | Partly: pool level only |
+| Producer: Read the order (task) | [P_Read] | The "Producer" pool receives the "Order notification" message from [Task_NotifyProducers] | `notify-producer` logs the message | Partly: message only, no producer step |
+| Producer: Prepare the products (task) | [P_Prep] | None | None | Not traced (F12) |
+| Producer: Order handed over to the customer (goal) | [P_HG] "Handover method?" | None | None | Not traced (F12) |
+| Producer: Deliver to customer (A4) (task) | [P_Deliver] | None | None | Not traced (F12) |
+| Producer: Hand over at the farm (A3) (task) | [P_Coll] | None | None | Not traced (F12) |
+| Producer: Update stock levels (task) | None in Sprint 2 ("Update stock" [Producer_UpdateStockLevels] is only in `bpmn/BPMN sprint 1.bpmn`) | None | None. Stock in `camunda/shared/stock.json` is changed by `update-stock` after payment, not by the producer | Not traced (F7, F12) |
+| Payment gateway: Handle payment requests (sandbox) (root task) | Pool "Payment gateway (sandbox)" [Process_Gateway] | Pool "Payment gateway (sandbox)", no steps inside it | `camunda/payment-service/` (simulated service) | Partly: pool level only |
+| Payment gateway: Check the payment (task) | [G_Check] | Messages "Payment request" and "Payment result" with [Task_RequestPayment] | `decidePayment` in `camunda/payment-service/payment.js` | Traced (simulated) |
+| Payment gateway: Payment approved or declined (goal) | [G_Gw] "Approved?" | [Gateway_PaymentResult] "Payment result?" (in the Marketplace process) | `decidePayment` returns SUCCESS or DECLINED (T24); evidence in `camunda/evidence/payment-service/` (`t24-01-token-success.png`, `t24-02-token-declined.png`, `t24-03-token-unavailable.png`) | Traced |
+| Payment gateway: Approve the payment (task) | [G_Ok] | "Approved" path of [Gateway_PaymentResult] | `paymentStatus: 'SUCCESS'` | Traced |
+| Payment gateway: Decline the payment (task) | [G_No] | "Declined" path of [Gateway_PaymentResult] to [Task_RetryOrCancel] | `decidePayment` returns DECLINED for the test token `tok_declined` or an amount that is not above 0; `payment-declined.form`; evidence `camunda/evidence/payment-declined-form/` | Traced |
+| Payment gateway: Look up the payment, on a status enquiry (task) | [G_Look], [G_SStart] | None | None | Not traced (F6) |
  
 ## 4. Reverse check: operational and Camunda steps with no i* element
  
 These are process steps, so having no i* element is fine. Listed so nothing is missed.
- 
-- Payment retry and cancel steps [Task_RetryOrCancel] and [Task_IncrementRetryCount], and "Stock service unavailable" [Event_03qj9y1]: error handling, no SR element. [Task_FlagForAdmin] and [Task_NotifyCustomerFailure] are traced to dependency #8. The administrator has no i* actor.
+
+- Payment retry and cancel steps [Task_RetryOrCancel] and [Task_IncrementRetryCount], and "Stock service unavailable" [Event_03qj9y1]: error handling, no SR element. The stock worker raises `STOCK_SERVICE_UNAVAILABLE` and it is tested (`camunda/evidence/stock-service/07_Stock_Service_Unavailable_BPMN_Test.png`). [Task_FlagForAdmin] and [Task_NotifyCustomerFailure] are traced to dependency #8. The administrator has no i* actor.
 - Timers: 30 minutes (checkout), 30 seconds and 10 seconds (payment), 1 day and 30 seconds (strategic, tagged "assumed"). None is in the brief.
-- Payment retry count: the payment scope proposes 3. It is a team proposal, not a case fact.
+- Payment retry count: the payment scope proposes 3 and the BPMN uses `retryCount < 3`. It is a team proposal, not a case fact.
+- The test tokens `tok_declined` and `tok_unavailable` in `camunda/payment-service/payment.js` are sandbox controls with no i* element. The brief allows simulated payment services.
+
 ## 5. Findings and what to do
  
 | # | Finding | Why it matters | Suggested action | Status |
@@ -83,18 +109,22 @@ These are process steps, so having no i* element is fine. Listed so nothing is m
 | F3 | The email-or-phone branch and "Every producer can be reached" are only in the strategic BPMN. The payment BPMN has one "Notify producer" path. | The reachability trade-off in the SR has no operational behaviour. | Say in the SR or the README that Sprint 2 only models the platform path, or add the branch. | Recorded. The email/phone branch and "Every producer can be reached" are strategic-only for Sprint 2. |
 | F4 | The 48-hour notice is in the strategic BPMN as a check and in `logic.js` as `LEAD_TIME_HOURS`. The payment BPMN task does not mention it. | A reader of the BPMN cannot see it. | Name it in the task, or add a note to the BPMN. | Fixed. A text annotation on "Notify producer" shows the 48-hour notice (`LEAD_TIME_HOURS`) (Mackenzie, PR #47). |
 | F5 | Handover is not in the operational or Camunda models. Checkout only picks a method per producer. The payment scope puts physical delivery out of scope. SR items affected: Order handed over, Customer's delivery or collection time, and the two producer handover dependencies (#12, #13). | Four SR items trace only to the strategic BPMN. | Group decision: keep them as strategic-only, or mark them out of scope for Camunda in the SR notes. | Recorded. Handover is strategic-only; physical delivery is out of scope for Camunda in Sprint 2. |
-| F6 | The strategic BPMN has a payment status check and a pending path. The payment BPMN uses retries and no status check. The simulated service returns SUCCESS only (declined is Sprint 3). | Dependencies #7 and #8 are only partly or not traced. | Record as known gaps until Sprint 3, or change the SR to match. | Partly fixed. The payment BPMN retries 3 times, then "Flag for administrator to check payment status", "Tell customer payment is pending", and ends at "Order held until payment is confirmed", matching the strategic pending path (Mackenzie, PR #47). Open for Sprint 3: the simulated service only returns SUCCESS (no declined result), and the status check is done by an administrator, not an automated status call. |
+| F6 | The strategic BPMN has a payment status check and a pending path. The payment BPMN uses retries and no status check. The simulated service returns SUCCESS only (declined is Sprint 3). | Dependencies #7 and #8 are only partly or not traced. | Record as known gaps until Sprint 3, or change the SR to match. | Partly fixed. The payment BPMN retries 3 times, then "Flag for administrator to check payment status", "Tell customer payment is pending", and ends at "Order held until payment is confirmed", matching the strategic pending path (Mackenzie, PR #47). The simulated service now returns DECLINED and UNAVAILABLE as well as SUCCESS (T24, Rohan), and a declined payment goes to the `payment-declined` form. Still open: the status check is done by an administrator, not an automated status call. To close it, the group records this as the Sprint 3 design, or changes the SR. |
 | F7 | Two stock files exist (`camunda/shared/stock.json` and `camunda/payment/workers/stock.json`). Nothing models the producer updating stock. The README says unifying them is Sprint 3. | Dependency #14 has no operational step. | Unify the files in Sprint 3. Decide if "Up-to-date stock levels" stays in the SR. | Fixed. `update-stock` now reads and writes `camunda/shared/stock.json`, the same file as the stock check; the old `payment/workers/stock.json` was removed (Mackenzie, PR #47). Tested: after a paid order, the next checkout sees the reduced stock. Still open: nothing models the producer updating stock (Sprint 3 / Task 2). |
-| F8 | The SR has no "Update stock" task, but both BPMN levels and Camunda do it. The amend step is a user task with no form, and the payment BPMN uses a `payment-declined` form that is not in the repo. | The SR and the models do not match. Two forms are not built. | Add "Update stock" to the SR. Forms are already Sprint 3 items. | Partly fixed. "Update stock" task added to the SR (Hamza). The amend-basket form and the `payment-declined` form are Sprint 3. |
+| F8 | The SR has no "Update stock" task, but both BPMN levels and Camunda do it. The amend step is a user task with no form, and the payment BPMN uses a `payment-declined` form that is not in the repo. | The SR and the models do not match. Two forms are not built. | Add "Update stock" to the SR. Forms are already Sprint 3 items. | Partly fixed. "Update stock" task added to the SR (Hamza). The `payment-declined` form is now in the repo (`camunda/payment/payment-declined.form`, PW6c, with evidence). Still open: the amend-basket form (PW6d, Yunus). [Task_AmendBasket] has no form in `main`. |
 | F9 | `istar/` still has the old SD (`strategic-dependency.txt/.svg`, PW1) with different actors ("Digital Marketplace", "Payment Service", "Inventory System", "Local Producer") and 7 dependencies. `istar/README.md` lists files that are not in the folder (`SD.png`, `source/`, `istar-UC2-analysis.md`). | Two SD models blur who did PW1, and the SD does not match the SR or the BPMN names. | Group decides which SD stays. Fix the README to list only what exists. | Fixed. New SD with the 4 agreed actors and the same 14 dependencies as the SR (Tahmid, PR #46). Old SD removed. `istar/README.md` lists only existing files (Hamza). |
-| F10 | The root README calls `bpmn/BPMN sprint 2.bpmn` strategic, but it contains service tasks, timers and retries, which is operational detail. The checkout and payment files are not linked. The `bpmn/README.md.` file name has a trailing dot and `BPML sprint 1.bpmn` looks like a typo. | The level names are unclear. | Group confirms the labels. Rename the two files. | Fixed. Renamed `bpmn/README.md.` to `README.md` and `BPML sprint 1.bpmn` to `BPMN sprint 1.bpmn`, and linked T14 in the root README (Rohan). |
+| F10 | The root README calls `bpmn/BPMN sprint 2.bpmn` strategic, but it contains service tasks, timers and retries, which is operational detail. The checkout and payment files are not linked (T18). The `bpmn/README.md.` file name has a trailing dot and `BPML sprint 1.bpmn` looks like a typo. | The level names are unclear. | Group confirms the labels. Rename the two files. | Fixed. Renamed `bpmn/README.md.` to `README.md` and `BPML sprint 1.bpmn` to `BPMN sprint 1.bpmn`, and linked T14 in the root README (Rohan). The checkout and payment BPMN are now linked: the checkout end event "Order ready for payment" was replaced by the call activity [Call_PaymentOrderProcessing], followed by the end event [EndEvent_PaymentProcessFinished] "Payment process finished" (Hamza, T18). Run in Camunda in PW9. |
 | F11 | Data store names differed between the BPMN levels ("Orders" and "Products" in the payment and checkout BPMN, "Stock levels" in the strategic BPMN). | Traceability needs one name per store. | Use "Order records" and "Stock levels" everywhere. | Fixed. All levels now use "Order records" and "Stock levels" (Mackenzie PR #47, Yunus SCRUM-19 PR). |
+| F12 | The expanded Customer, Producer and Payment gateway in the SR (T20) have 22 elements. 9 are strategic-only: Browse or search products, Add products to basket, Receive or collect the food, Prepare the products, Order handed over to the customer, Deliver to customer (A4), Hand over at the farm (A3), Update stock levels, Look up the payment. Browsing and the basket are before checkout. Handover is physical and out of Camunda scope, and no Sprint 3 item covers it. A4 (the producer delivers) is not in the case. | These SR steps have no operational model. | Keep them as strategic-only for Sprint 2. Confirm A4 with the group. | Recorded. Strategic-only in the final models (Hamza, T20, T21). |
  
 ## 6. Summary
- 
+
 - All 4 i* actors trace into the BPMN and Camunda files, with matching names.
-- Of the 14 SR dependencies: 8 traced (#1, #2, #4, #5, #6, #9, #10, #11), 3 partly (#3, #7, #8) and 3 not traced (#12, #13, #14).
-- Of the 11 findings: 6 fixed (F1, F4, F7, F9, F10, F11), 2 partly fixed (F6, F8) and 3 recorded as strategic-only for Sprint 2 (F2, F3, F5).
-- Left for Sprint 3: a declined payment result and an automated payment status call (F6), the amend-basket and `payment-declined` forms (F8), and modelling the producer updating stock (F7).
+- Of the 14 SR dependencies: 9 traced (#1, #2, #4, #5, #6, #7, #9, #10, #11), 2 partly (#3, #8) and 3 not traced (#12, #13, #14). In the 19 Nov check it was 8, 3 and 3. #7 moved to traced because the simulated service now returns a declined result (T24).
+- The 22 elements inside the expanded Customer, Producer and Payment gateway: 8 traced, 5 partly (3 at pool level only) and 9 not traced (strategic-only, F12).
+- Of the 12 findings: 6 fixed (F1, F4, F7, F9, F10, F11), 2 partly fixed (F6, F8) and 4 recorded as strategic-only (F2, F3, F5, F12).
+- Still open, and who closes it: the automated payment status call (F6, group decision), the amend-basket form (F8, Yunus, PW6d). Nothing models the producer updating stock; this is recorded under F12.
+- T18 is done in the BPMN (F10 and the root-task row). It has not been run in Camunda yet; PW9 does that.
+- Re-run after the Sprint 3 items land: PW6d and T22 (SD refinement).
+
 AI was used in an assistive role in preparing this document.
- 
