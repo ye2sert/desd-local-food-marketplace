@@ -42,7 +42,7 @@ A customer buys products from one or more local producers in a single order. The
 | `camunda/shared/` | Data shared by the workers: the product catalogue (`products.json`, shown in the browse form), stock levels (`stock.json`, read by the stock check and updated by payment's `update-stock`) and producer delivery methods. Running the flow changes `stock.json`, so run `git restore camunda/shared/stock.json` before committing |
 | `camunda/evidence/` | Screenshots and data showing the processes running, one folder per owner |
 | `docs/` | Stakeholder, business process, traceability, and functionality scope documents |
-| `project-management/` | Sprint plans and Jira screenshots |
+| `project-management/` | Sprint plans, Jira screenshots and the signed contribution matrix |
 
 ## Running locally
 
@@ -109,5 +109,6 @@ With Camunda and all four workers running, run `node camunda/e2e/run-e2e.js` fro
 - [End-to-end testing (PW9)](docs/PW9-end-to-end-testing.md) and [its evidence](camunda/evidence/pw9/)
 - [Traceability check (T14)](docs/T14-Traceability-check.md)
 - [LESR evaluation (PW7)](docs/PW7-LESR-evaluation.md)
+- [Contribution matrix (signed)](project-management/Contributions_Matrix_Group.pdf)
 
 *AI was used in an assistive role throughout this document. It was reviewed by our team and changes were made.*
