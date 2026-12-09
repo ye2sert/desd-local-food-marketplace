@@ -1,7 +1,7 @@
 # Sprint 3 Plan – Final Implementation, Integration and In-Class Demonstration
 
 **Sprint dates:** 19 November 2026 – 10 December 2026
-**Final demonstration:** in class [date to be confirmed]
+**Final demonstration:** Monday 25 January 2027 (venue and schedule to be announced by the module team). This replaces the Sprint 3 in-class review.
 **Repository deadline:** before 14:00 on Thursday 10 December 2026 (no 48-hour late window)
 
 ## Sprint goal
@@ -99,9 +99,10 @@ Shared items (T11, T12, T16, PW8) are excluded because everyone does them togeth
 Planned points are only a guide. The signed Contribution Matrix (PW8) will reflect the work each member actually delivered, as shown by the repository and Jira.
 
 ## Decisions needed at Sprint 3 planning
-- **One name for each actor** across i*, strategic BPMN, operational BPMN and Camunda (T14 finding F1): the marketplace and the payment service.
-- **Physical handover** (delivery and collection by producers): automate in Camunda, or mark as strategic-only and out of scope (T14 finding F5).
-- **Commission model:** confirm with the module team that the 5% commission is deducted from the producer's amount.
+- **One name for each actor** across i*, strategic BPMN, operational BPMN and Camunda (T14 finding F1): the marketplace and the payment service. **Decided:** the agreed names are used in all models (F1 fixed in T14).
+- **Physical handover** (delivery and collection by producers): automate in Camunda, or mark as strategic-only and out of scope (T14 finding F5). **Decided:** strategic-only; physical delivery is out of scope for Camunda (F5 recorded in T14).
+- **Commission model:** confirm with the module team that the 5% commission is deducted from the producer's amount. **Still open:** the workers deduct it from the producer's amount; not yet confirmed with the module team (listed as a gap in PW7).
+- **Payment status check (T14 finding F6):** an automated status call, or an administrator checks the payment status after the retries. **To be agreed by the group.**
 
 ## Dependencies
 - T24 (payment service responses) comes before US7 and US8 can be tested.
@@ -130,10 +131,10 @@ Planned points are only a guide. The signed Contribution Matrix (PW8) will refle
 
 | Risk | Action | Status |
 |---|---|---|
-| Linking the two processes breaks the working flow before the demo | Do T18 in week 1 on its own branch; keep the Sprint 2 manual flow as a fallback | Open |
-| i* and BPMN models must be the group's own work (AI-generated models are not allowed) | Models drawn by their owners in piStar and the Camunda Modeler, with source files committed | Open 
-| Two workers writing the shared stock file use up stock during rehearsals | Reset `camunda/shared/stock.json` with `git restore` before the demo | Open |
-| Contribution is uneven and lowers individual marks | Track work honestly in Jira; review points at each stand-up | Open |
+| Linking the two processes breaks the working flow before the demo | Do T18 in week 1 on its own branch; keep the Sprint 2 manual flow as a fallback | Closed: T18 merged; the linked flow is tested in PW9 |
+| i* and BPMN models must be the group's own work (AI-generated models are not allowed) | Models drawn by their owners in piStar and the Camunda Modeler, with source files committed | Closed: all models drawn by their owners, with source files in the repository |
+| Two workers writing the shared stock file use up stock during rehearsals | Reset `camunda/shared/stock.json` with `git restore` before the demo | Closed: reset step is in the README, and the PW9 test restores the file after each run |
+| Contribution is uneven and lowers individual marks | Track work honestly in Jira; review points at each stand-up | Closed: all members delivered their Sprint 3 items, recorded in the Contribution Matrix |
 | Repository not final by 14:00 on 10 Dec (no late window) | Finish features by 7 Dec; only fixes and evidence after that | Open |
 | GitHub not yet linked to Jira | Rohan and ye2sert complete the GitHub for Atlassian connection | Open |
 
