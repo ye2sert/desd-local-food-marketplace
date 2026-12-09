@@ -51,7 +51,7 @@ Sprint 3 is 50% of the Task 1 group mark.
 | T23 | Stock service: unit tests, `STOCK_SERVICE_UNAVAILABLE` error and reason codes | Tahmid | Must | 3 |
 | T22 | Refine SD model: collapse actors, add missing dependencies, use agreed names | Tahmid | Should | 2 |
 | T25 | Task 2 integration readiness: how the processes, workers and data carry into the final product | Tahmid | Must | 2 |
-| US12 | Weekly producer settlement with audit trail | Tahmid | Could | 5 |
+| US12 | Weekly producer settlement with audit trail (deferred to the Task 2 backlog) | Tahmid | Could | 5 |
 | US7 | Payment declined: customer is told and can retry or cancel | Mackenzie | Must | 3 |
 | US8 | Payment service unavailable: retry, then flag for admin and tell the customer | Mackenzie | Should | 5 |
 | T19 | Single shared stock file: `update-stock` reads and writes `camunda/shared/stock.json`; reset with `git restore` before committing or demoing | Mackenzie | Should | 3 |
@@ -64,11 +64,12 @@ Sprint 3 is 50% of the Task 1 group mark.
 | T21 | Resolve T14 findings and repeat the traceability check on the final models | Hamza | Must | 2 |
 | PW8 | Final demonstration and signed Contribution Matrix | All | Must | 3 |
 
-Changes from the backlog, to be confirmed at Sprint 3 planning:
+Changes from the backlog, agreed at Sprint 3 planning:
 - PW6 is split into PW6c (payment declined form, Rohan) and PW6d (amend basket form, Yunus), because each form belongs to that person's part of the process.
 - PW7 moves from Hamza to Rohan, as planned in the Sprint 2 contribution plan.
 - US8 moves from Hamza to Mackenzie, because the retry and flag path is in his BPMN and workers. Hamza takes T18 instead.
 - US12 moves to Tahmid.
+- US12 was deferred to the Task 2 backlog at the end of Sprint 3.
 
 ## Sprint 3 points by member
 
@@ -82,6 +83,7 @@ Changes from the backlog, to be confirmed at Sprint 3 planning:
 | | **Total** | **58** |
 
 PW8 is shared by everyone and not counted.
+US12 (5 points) was deferred to the Task 2 backlog, so it is not part of the work delivered in Sprint 3.
 
 ## Contribution plan (all sprints)
 
@@ -134,8 +136,8 @@ Planned points are only a guide. The signed Contribution Matrix (PW8) will refle
 | Linking the two processes breaks the working flow before the demo | Do T18 in week 1 on its own branch; keep the Sprint 2 manual flow as a fallback | Closed: T18 merged; the linked flow is tested in PW9 |
 | i* and BPMN models must be the group's own work (AI-generated models are not allowed) | Models drawn by their owners in piStar and the Camunda Modeler, with source files committed | Closed: all models drawn by their owners, with source files in the repository |
 | Two workers writing the shared stock file use up stock during rehearsals | Reset `camunda/shared/stock.json` with `git restore` before the demo | Closed: reset step is in the README, and the PW9 test restores the file after each run |
-| Contribution is uneven and lowers individual marks | Track work honestly in Jira; review points at each stand-up | Closed: all members delivered their Sprint 3 items, recorded in the Contribution Matrix |
-| Repository not final by 14:00 on 10 Dec (no late window) | Finish features by 7 Dec; only fixes and evidence after that | Open |
+| Contribution is uneven and lowers individual marks | Track work honestly in Jira; review points at each stand-up | Closed: all members delivered their Must and Should items, recorded in the Contribution Matrix; US12 (Could) is deferred to Task 2 |
+| Repository not final by 14:00 on 10 Dec (no late window) | Finish features by 7 Dec; only fixes and evidence after that | Closed: final pull requests merged and `main` tagged `task1-submission` on 9 Dec |
 | GitHub not yet linked to Jira | Rohan and ye2sert complete the GitHub for Atlassian connection | Open |
 
 *AI was used in an assistive role throughout this document. It was reviewed by our team and changes were made.*

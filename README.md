@@ -36,12 +36,12 @@ A customer buys products from one or more local producers in a single order. The
 | `bpmn/` | Strategic BPMN models (Sprint 1 and Sprint 2) and an early checkout draft |
 | `istar/` | i* Strategic Dependency (SD) and Strategic Rationale (SR) models |
 | `camunda/checkout/` | Checkout & Stock Validation process, browse, amend-basket and review forms, test data and workers |
-| `camunda/payment/` | Payment & Order Processing process, payment form and workers |
+| `camunda/payment/` | Payment & Order Processing process, payment and payment-declined forms, and workers |
 | `camunda/payment-service/` | Simulated payment service worker (`request-payment`) |
 | `camunda/stock-service/` | Stock check service worker (`check-stock`) |
 | `camunda/shared/` | Data shared by the workers: the product catalogue (`products.json`, shown in the browse form), stock levels (`stock.json`, read by the stock check and updated by payment's `update-stock`) and producer delivery methods. Running the flow changes `stock.json`, so run `git restore camunda/shared/stock.json` before committing |
 | `camunda/evidence/` | Screenshots and data showing the processes running, one folder per owner |
-| `docs/` | Stakeholder, business process, traceability, and functionality scope documents |
+| `docs/` | Stakeholder, business process, traceability, functionality scope, LESR evaluation (PW7), end-to-end testing (PW9) and Task 2 integration readiness (T25) documents |
 | `project-management/` | Sprint plans, Jira screenshots and the signed contribution matrix |
 
 ## Running locally
@@ -108,6 +108,7 @@ With Camunda and all four workers running, run `node camunda/e2e/run-e2e.js` fro
 - [Checkout Sprint 3 evidence: browse, amend and exception paths](camunda/evidence/checkout-sprint3/)
 - [End-to-end testing (PW9)](docs/PW9-end-to-end-testing.md) and [its evidence](camunda/evidence/pw9/)
 - [Traceability check (T14)](docs/T14-Traceability-check.md)
+- [Task 2 integration readiness (T25)](docs/T25-task2-integration-readiness.md)
 - [LESR evaluation (PW7)](docs/PW7-LESR-evaluation.md)
 - [Contribution matrix (signed)](project-management/Contributions_Matrix_Group.pdf)
 
