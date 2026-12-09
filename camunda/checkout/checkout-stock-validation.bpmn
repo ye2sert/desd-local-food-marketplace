@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:ns1="modeler" xmlns:ns0="xmlns" id="bpmn_copilot_Definition_id" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.54.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.6.0" ns0:modeler="http://camunda.org/schema/modeler/1.0" ns1:executionPlatform="Camunda Cloud" ns1:executionPlatformVersion="8.6">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" targetNamespace="http://bpmn.io/schema/bpmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.6.0">
   <bpmn:collaboration id="Collaboration_0k5d29a">
     <bpmn:participant id="Participant_13vaacy" name="Marketplace – Checkout &#38; Stock Validation" processRef="checkout-stock-validation" />
   </bpmn:collaboration>
@@ -8,7 +8,8 @@
       <bpmn:lane id="Lane_007qolz" name="Marketplace Platform">
         <bpmn:flowNodeRef>Task_InformCustomer</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_DetermineArrangements</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>EndEvent_ReadyForPayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Call_PaymentOrderProcessing</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_CheckoutPaymentFinished</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_StockCheck</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_IdentifyProducers</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0ahnw7g</bpmn:flowNodeRef>
@@ -68,8 +69,16 @@
       <bpmn:incoming>Flow_00l29s6</bpmn:incoming>
       <bpmn:outgoing>Flow_To_ConfirmOrder</bpmn:outgoing>
     </bpmn:serviceTask>
-    <bpmn:endEvent id="EndEvent_ReadyForPayment" name="Order ready for payment">
+    <bpmn:callActivity id="Call_PaymentOrderProcessing" name="Payment &#38; Order Processing">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="PaymentOrderProcessing" propagateAllChildVariables="true" />
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_11qr91v</bpmn:incoming>
+      <bpmn:outgoing>Flow_PaymentToEnd</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_PaymentToEnd" sourceRef="Call_PaymentOrderProcessing" targetRef="EndEvent_CheckoutPaymentFinished" />
+    <bpmn:endEvent id="EndEvent_CheckoutPaymentFinished" name="Checkout and payment finished">
+      <bpmn:incoming>Flow_PaymentToEnd</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:exclusiveGateway id="Gateway_10guzpw" name="Order confirmed?" default="Flow_001zwch">
       <bpmn:incoming>Flow_0rjgkjn</bpmn:incoming>
@@ -155,7 +164,7 @@
     <bpmn:sequenceFlow id="Flow_1ns5ndf" sourceRef="Task_CheckStock" targetRef="Gateway_StockCheck" />
     <bpmn:sequenceFlow id="Flow_00l29s6" sourceRef="Task_IdentifyProducers" targetRef="Task_DetermineArrangements" />
     <bpmn:sequenceFlow id="Flow_To_ConfirmOrder" sourceRef="Task_DetermineArrangements" targetRef="Task_ConfirmOrder" />
-    <bpmn:sequenceFlow id="Flow_11qr91v" name="Yes" sourceRef="Gateway_10guzpw" targetRef="EndEvent_ReadyForPayment">
+    <bpmn:sequenceFlow id="Flow_11qr91v" name="Yes" sourceRef="Gateway_10guzpw" targetRef="Call_PaymentOrderProcessing">
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=orderConfirmed = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0rjgkjn" sourceRef="Task_ConfirmOrder" targetRef="Gateway_10guzpw" />
@@ -204,15 +213,15 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_Process_Checkout">
     <bpmndi:BPMNPlane id="BPMNPlane_Process_Checkout" bpmnElement="Collaboration_0k5d29a">
       <bpmndi:BPMNShape id="Participant_13vaacy_di" bpmnElement="Participant_13vaacy" isHorizontal="true">
-        <dc:Bounds x="150" y="76" width="1604" height="934" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_007qolz_di" bpmnElement="Lane_007qolz" isHorizontal="true">
-        <dc:Bounds x="180" y="543" width="1574" height="467" />
+        <dc:Bounds x="150" y="76" width="1704" height="934" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0davhqv_di" bpmnElement="Lane_0davhqv" isHorizontal="true">
-        <dc:Bounds x="180" y="76" width="1574" height="467" />
+        <dc:Bounds x="180" y="76" width="1674" height="467" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_007qolz_di" bpmnElement="Lane_007qolz" isHorizontal="true">
+        <dc:Bounds x="180" y="543" width="1674" height="467" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0fiki6j_di" bpmnElement="Gateway_0fiki6j" isMarkerVisible="true">
@@ -240,10 +249,13 @@
         <dc:Bounds x="996" y="590" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_ReadyForPayment_di" bpmnElement="EndEvent_ReadyForPayment">
-        <dc:Bounds x="1636" y="622" width="36" height="36" />
+      <bpmndi:BPMNShape id="Call_PaymentOrderProcessing_di" bpmnElement="Call_PaymentOrderProcessing" isExpanded="false">
+        <dc:Bounds x="1604" y="600" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_CheckoutPaymentFinished_di" bpmnElement="EndEvent_CheckoutPaymentFinished">
+        <dc:Bounds x="1756" y="622" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1617" y="658" width="75" height="27" />
+          <dc:Bounds x="1731" y="665" width="86" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_10guzpw_di" bpmnElement="Gateway_10guzpw" isMarkerVisible="true">
@@ -307,10 +319,10 @@
         <dc:Bounds x="454" y="700" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_00dtndu_di" bpmnElement="Event_0igp3pc">
-        <dc:Bounds x="1266" y="242" width="36" height="36" />
+      <bpmndi:BPMNShape id="Event_1ngpylr_di" bpmnElement="Event_03qj9y1">
+        <dc:Bounds x="516" y="762" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1227" y="283" width="54" height="14" />
+          <dc:Bounds x="453" y="800" width="81" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1ckr6oj_di" bpmnElement="Event_1a7rcqu">
@@ -319,12 +331,16 @@
           <dc:Bounds x="847" y="283" width="54" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1ngpylr_di" bpmnElement="Event_03qj9y1">
-        <dc:Bounds x="516" y="762" width="36" height="36" />
+      <bpmndi:BPMNShape id="Event_00dtndu_di" bpmnElement="Event_0igp3pc">
+        <dc:Bounds x="1266" y="242" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="453" y="800" width="81" height="27" />
+          <dc:Bounds x="1227" y="283" width="54" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_PaymentToEnd_di" bpmnElement="Flow_PaymentToEnd">
+        <di:waypoint x="1704" y="640" />
+        <di:waypoint x="1756" y="640" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1ps4g9p_di" bpmnElement="Flow_1ps4g9p">
         <di:waypoint x="644" y="560" />
         <di:waypoint x="644" y="220" />
@@ -391,7 +407,7 @@
       <bpmndi:BPMNEdge id="Flow_11qr91v_di" bpmnElement="Flow_11qr91v">
         <di:waypoint x="1471" y="220" />
         <di:waypoint x="1654" y="220" />
-        <di:waypoint x="1654" y="622" />
+        <di:waypoint x="1654" y="600" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1485" y="203" width="18" height="14" />
         </bpmndi:BPMNLabel>
@@ -447,13 +463,13 @@
         <di:waypoint x="384" y="300" />
         <di:waypoint x="454" y="300" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_1ngp1ct_di" bpmnElement="DataInputAssociation_1ngp1ct">
-        <di:waypoint x="504" y="635" />
-        <di:waypoint x="504" y="700" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_0hzk1tn_di" bpmnElement="DataInputAssociation_0hzk1tn">
         <di:waypoint x="479" y="613" />
         <di:waypoint x="294" y="634" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_1ngp1ct_di" bpmnElement="DataInputAssociation_1ngp1ct">
+        <di:waypoint x="504" y="635" />
+        <di:waypoint x="504" y="700" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
