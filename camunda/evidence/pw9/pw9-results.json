@@ -1,0 +1,263 @@
+{
+  "commit": "3547fa8",
+  "base": "http://localhost:8080/v2",
+  "results": [
+    {
+      "id": "T1",
+      "title": "Happy path: browse → stock check → review → pay → producers notified",
+      "passed": true,
+      "seconds": 4,
+      "keys": {
+        "checkout": "2251799813995785",
+        "payment": "2251799813995860"
+      },
+      "checks": [
+        [
+          "Payment ends at \"Producers notified\"",
+          true
+        ],
+        [
+          "Checkout ends at \"Checkout and payment finished\"",
+          true
+        ],
+        [
+          "orderTotal = 30.25",
+          true,
+          "got 30.25"
+        ],
+        [
+          "marketplaceCommission = 1.51 (5%)",
+          true,
+          "got 1.51"
+        ],
+        [
+          "3 producer orders",
+          true,
+          "got 3"
+        ],
+        [
+          "paymentStatus = SUCCESS",
+          true,
+          "got SUCCESS"
+        ],
+        [
+          "Stock reduced by the basket in shared/stock.json",
+          true,
+          "PRD-101 20, PRD-201 15, PRD-301 10 → PRD-101 19, PRD-201 13, PRD-301 9"
+        ]
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "Stock reduced by payment is seen by the next checkout (T19)",
+      "passed": true,
+      "seconds": 3,
+      "keys": {
+        "checkout": "2251799813995980"
+      },
+      "checks": [
+        [
+          "Asking for 10 × PRD-301 (only 9 left after the last payment) fails the stock check",
+          true,
+          "allInStock = false"
+        ],
+        [
+          "Customer is sent to \"Amend basket\"",
+          true
+        ],
+        [
+          "Checkout ends at \"Checkout cancelled\"",
+          true
+        ],
+        [
+          "Payment is never started",
+          true
+        ],
+        [
+          "Stock unchanged",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "Insufficient stock → amend → stock re-check → pay (US3)",
+      "passed": true,
+      "seconds": 5,
+      "keys": {
+        "checkout": "2251799813996035",
+        "payment": "2251799813996125"
+      },
+      "checks": [
+        [
+          "Stock check runs again after the amend",
+          true
+        ],
+        [
+          "Payment ends at \"Producers notified\"",
+          true
+        ],
+        [
+          "Only the amended quantity (2) is taken from stock",
+          true,
+          "PRD-301 9 → 7"
+        ]
+      ]
+    },
+    {
+      "id": "T4",
+      "title": "Insufficient stock → cancel",
+      "passed": true,
+      "seconds": 3,
+      "keys": {
+        "checkout": "2251799813996238"
+      },
+      "checks": [
+        [
+          "Checkout ends at \"Checkout cancelled\"",
+          true
+        ],
+        [
+          "Payment is never started",
+          true
+        ],
+        [
+          "Stock unchanged",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "T5",
+      "title": "Payment declined → retry → success (US7)",
+      "passed": true,
+      "seconds": 6,
+      "keys": {
+        "checkout": "2251799813996291",
+        "payment": "2251799813996352"
+      },
+      "checks": [
+        [
+          "Declined payment reaches the \"retry or cancel\" form",
+          true
+        ],
+        [
+          "paymentStatus = DECLINED with a reason for the form",
+          true,
+          "DECLINED, CARD_DECLINED"
+        ],
+        [
+          "Stock NOT reduced after the decline",
+          true
+        ],
+        [
+          "Order details kept: same orderId after retry",
+          true,
+          "ORD-1796823136167 → ORD-1796823136167"
+        ],
+        [
+          "Order created only once",
+          true
+        ],
+        [
+          "After retry, payment ends at \"Producers notified\"",
+          true
+        ],
+        [
+          "Stock reduced exactly once",
+          true,
+          "PRD-101 19, PRD-201 13, PRD-301 7 → PRD-101 18, PRD-201 11, PRD-301 6"
+        ]
+      ]
+    },
+    {
+      "id": "T6",
+      "title": "Payment declined → cancel (US7)",
+      "passed": true,
+      "seconds": 5,
+      "keys": {
+        "checkout": "2251799813996505",
+        "payment": "2251799813996563"
+      },
+      "checks": [
+        [
+          "Payment ends at \"Order cancelled\"",
+          true
+        ],
+        [
+          "No producer notified",
+          true
+        ],
+        [
+          "Stock unchanged",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "T7",
+      "title": "Payment service unavailable → 3 tries → order held, payment pending (US8)",
+      "passed": true,
+      "seconds": 25,
+      "keys": {
+        "checkout": "2251799813996637",
+        "payment": "2251799813996699"
+      },
+      "checks": [
+        [
+          "\"Service unavailable\" error caught 3 times (3 tries)",
+          true
+        ],
+        [
+          "retryCount = 3",
+          true,
+          "got 3"
+        ],
+        [
+          "Administrator flagged to check payment status",
+          true
+        ],
+        [
+          "Customer told payment is pending",
+          true
+        ],
+        [
+          "Payment ends at \"Order held until payment is confirmed\" (not terminated)",
+          true
+        ],
+        [
+          "orderStatus = PAYMENT_PENDING",
+          true,
+          "got PAYMENT_PENDING"
+        ],
+        [
+          "Stock unchanged",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "T9",
+      "title": "Stock service unavailable → checkout failed (T26)",
+      "passed": true,
+      "seconds": 2,
+      "keys": {
+        "checkout": "2251799813996865"
+      },
+      "checks": [
+        [
+          "\"Stock service unavailable\" error leads to \"Checkout failed\"",
+          true
+        ],
+        [
+          "Payment is never started",
+          true
+        ],
+        [
+          "Stock file restored and unchanged",
+          true
+        ]
+      ]
+    }
+  ]
+}
