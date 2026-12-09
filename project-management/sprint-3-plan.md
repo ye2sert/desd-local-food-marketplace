@@ -67,7 +67,7 @@ Sprint 3 is 50% of the Task 1 group mark.
 Changes from the backlog, to be confirmed at Sprint 3 planning:
 - PW6 is split into PW6c (payment declined form, Rohan) and PW6d (amend basket form, Yunus), because each form belongs to that person's part of the process.
 - PW7 moves from Hamza to Rohan, as planned in the Sprint 2 contribution plan.
-- US8 moves from Hamza to Mackenzie, because the retry and flag path is in her BPMN and workers. Hamza takes T18 instead.
+- US8 moves from Hamza to Mackenzie, because the retry and flag path is in his BPMN and workers. Hamza takes T18 instead.
 - US12 moves to Tahmid.
 
 ## Sprint 3 points by member
