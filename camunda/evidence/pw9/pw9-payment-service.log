@@ -1,0 +1,34 @@
+Last login: Wed Dec  9 13:02:14 on ttys011
+mackenziesawers@Mackenzies-MacBook-Air ~ % cd /Users/mackenziesawers/Documents/desd-local-food-marketplace
+mackenziesawers@Mackenzies-MacBook-Air desd-local-food-marketplace % cd /Users/mackenziesawers/Documents/desd-local-food-marketplace
+mackenziesawers@Mackenzies-MacBook-Air desd-local-food-marketplace % cd camunda/payment-service && npm install && node worker.js
+
+up to date, audited 112 packages in 1m
+
+17 packages are looking for funding
+  run `npm fund` for details
+
+1 moderate severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+^C
+mackenziesawers@Mackenzies-MacBook-Air payment-service % node worker.js
+
+^C
+mackenziesawers@Mackenzies-MacBook-Air payment-service % node -e "console.time('load'); require('@camunda8/sdk'); console.timeEnd('load')"
+load: 59.285s
+mackenziesawers@Mackenzies-MacBook-Air payment-service % node worker.js
+Payment service worker running – waiting for request-payment jobs...
+Payment of £30.25 for job 2251799813995906: SUCCESS
+Payment of £8.5 for job 2251799813996175: SUCCESS
+Payment of £30.25 for job 2251799813996397: DECLINED
+Payment of £30.25 for job 2251799813996431: SUCCESS
+Payment of £30.25 for job 2251799813996608: DECLINED
+Payment of £30.25 for job 2251799813996747: UNAVAILABLE
+Payment of £30.25 for job 2251799813996790: UNAVAILABLE
+Payment of £30.25 for job 2251799813996831: UNAVAILABLE
+^C
+mackenziesawers@Mackenzies-MacBook-Air payment-service % 
