@@ -42,7 +42,7 @@ A customer buys products from one or more local producers in a single order. The
 | `camunda/shared/` | Data shared by the workers: the product catalogue (`products.json`, shown in the browse form), stock levels (`stock.json`, read by the stock check and updated by payment's `update-stock`) and producer delivery methods. Running the flow changes `stock.json`, so run `git restore camunda/shared/stock.json` before committing |
 | `camunda/evidence/` | Screenshots and data showing the processes running, one folder per owner |
 | `docs/` | Stakeholder, business process, traceability, and functionality scope documents |
-| `project-management/` | Sprint plans and Jira screenshots |
+| `project-management/` | Sprint plans, Jira screenshots and the signed contribution matrix |
 
 ## Running locally
 
@@ -80,7 +80,7 @@ Checkout and payment are linked by a call activity (T18), so one order runs from
 4. Start **only the checkout process**, with the variables in `camunda/checkout/test-data/sample-basket.json`.
 5. In Tasklist, open **Browse or search products**: the basket is already filled, so complete the task. Then open **Review and confirm order**, tick the confirmation box and complete the task.
 6. The call activity **Payment & Order Processing** starts the payment process automatically. In Tasklist, open **Enter payment details**, choose a payment method, keep the sandbox token `tok_visa_test` and complete the task.
-7. In Operate, the checkout instance shows **Called Instances: 1** and ends at **Checkout and payment finished**. The payment instance completes with `paymentStatus`, `transactionId`, `producerAmounts` and `marketplaceCommission`.
+7. In Operate, the checkout instance has one called instance (Called Instances, View All) and ends at **Checkout and payment finished**. The payment instance completes with `paymentStatus`, `transactionId`, `producerAmounts` and `marketplaceCommission`.
 
 To see the payment exception paths, use the token `tok_declined` (the customer can retry or cancel) or `tok_unavailable` (the payment is retried, then flagged for an administrator and the order is held). Recorded runs are in [`camunda/evidence/`](camunda/evidence/), and the full set of end-to-end scenarios is in [`camunda/evidence/pw9/`](camunda/evidence/pw9/).
 
@@ -109,5 +109,6 @@ With Camunda and all four workers running, run `node camunda/e2e/run-e2e.js` fro
 - [End-to-end testing (PW9)](docs/PW9-end-to-end-testing.md) and [its evidence](camunda/evidence/pw9/)
 - [Traceability check (T14)](docs/T14-Traceability-check.md)
 - [LESR evaluation (PW7)](docs/PW7-LESR-evaluation.md)
+- [Contribution matrix (signed)](project-management/Contributions_Matrix_Group.pdf)
 
 *AI was used in an assistive role throughout this document. It was reviewed by our team and changes were made.*

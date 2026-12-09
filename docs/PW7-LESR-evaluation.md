@@ -105,7 +105,6 @@ Some of our decisions lead to new issues, and some of our "implemented" features
 | No legal or ethical softgoals in our SR model (e.g. customer data protected, payments secure, producers paid fairly) | The SR's only softgoals are about producers ("Producer gets adequate notice (48 hours)", "Every producer can be reached"). The legal and ethical concerns that drive our design are not visible in the i* models, which weakens traceability from stakeholders to LESP decisions | Add them as softgoals in the SR so their effect on tasks can be modelled |
 | Two customers can buy the last item at the same time | The second customer pays but the stock update fails (Consumer Rights Act 2015, E2) | Reserve stock at checkout, or refund automatically if the stock update fails |
 | Administrator flag is a log entry, not an assigned task | A held order could be missed | Make it a user task for an administrator in Tasklist, with a time limit |
-| Commission model not confirmed | Transparency to producers and customers | Agree it and show it clearly |
 
 ## References
 
