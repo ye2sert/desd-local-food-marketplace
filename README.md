@@ -5,6 +5,7 @@ Bristol Regional Food Network – Digital Marketplace
 
 **Project board (Jira):** https://live-team-oq9nzy44.atlassian.net/jira/software/projects/SCRUM/boards/1
 **Current sprint:** Sprint 3 – Final implementation, integration and in-class demonstration (19 Nov – 10 Dec 2026)
+**Final demonstration:** Monday 25 January 2027 (venue and schedule to be announced by the module team)
 
 *Jira access is by invitation. Viewer access has been granted to the module team (Kun Wei, Khoa Phung and Dilshan Jayatilake).*
 
@@ -22,11 +23,11 @@ A customer buys products from one or more local producers in a single order. The
 
 | Member | Role |
 |---|---|
-| Hamza | Strategic BPMN & integration |
-| Tahmid | Business analysis & stock service |
-| Yunus | Checkout & Stock Validation |
-| Mackenzie | Payment & Order Processing |
-| Rohan | Product owner / project management, payment service |
+| Hamza Mohammed | Strategic BPMN & integration |
+| Tahmid Ahmed | Business analysis & stock service |
+| Yunus Sert | Checkout & Stock Validation |
+| Mackenzie Sawers | Payment & Order Processing |
+| Rohan Sami | Product owner / project management, payment service |
 
 ## Repository structure
 
@@ -38,7 +39,7 @@ A customer buys products from one or more local producers in a single order. The
 | `camunda/payment/` | Payment & Order Processing process, payment form and workers |
 | `camunda/payment-service/` | Simulated payment service worker (`request-payment`) |
 | `camunda/stock-service/` | Stock check service worker (`check-stock`) |
-| `camunda/shared/` | Data shared by the workers: stock levels (`stock.json`, read by the stock check and updated by payment's `update-stock`) and producer delivery methods. Running the flow changes `stock.json`, so run `git restore camunda/shared/stock.json` before committing |
+| `camunda/shared/` | Data shared by the workers: the product catalogue (`products.json`, shown in the browse form), stock levels (`stock.json`, read by the stock check and updated by payment's `update-stock`) and producer delivery methods. Running the flow changes `stock.json`, so run `git restore camunda/shared/stock.json` before committing |
 | `camunda/evidence/` | Screenshots and data showing the processes running, one folder per owner |
 | `docs/` | Stakeholder, business process, traceability, and functionality scope documents |
 | `project-management/` | Sprint plans and Jira screenshots |
@@ -71,16 +72,17 @@ Install **Node.js**, then start each worker in its own terminal from the reposit
 Leave all four running.
 
 ### 4. Run the whole flow
-1. Deploy `camunda/checkout/checkout-stock-validation.bpmn` with `camunda/checkout/browse-products.form`, `camunda/checkout/amend-basket.form` and `camunda/checkout/review-order.form`.
-2. Deploy `camunda/payment/payment-order-processing.bpmn` and `camunda/payment/enter-payment-details.form`.
-3. Start the checkout process with the variables in `camunda/checkout/test-data/sample-basket.json`.
-4. In Tasklist, open **Browse or search products**: the basket is already filled, so complete the task. Then open **Review and confirm order**, tick the confirmation box and complete the task. The instance ends at **Order ready for payment**.
-5. In Operate, open the finished checkout instance and click **Copy variables**.
-6. Start the payment process with those variables.
-7. In Tasklist, open **Enter payment details**, choose a payment method, keep the sandbox token and complete the task.
-8. The payment instance completes in Operate with `paymentStatus`, `transactionId`, `producerAmounts` and `marketplaceCommission`.
+Checkout and payment are linked by a call activity (T18), so one order runs from start to finish from a single start.
 
-In Sprint 2 the two processes are not yet linked, so payment is started by hand (step 6). Linking them is planned for Sprint 3. See [`camunda/evidence/full-run/`](camunda/evidence/full-run/) for a recorded run.
+1. Deploy `camunda/checkout/checkout-stock-validation.bpmn` with `camunda/checkout/browse-products.form`, `camunda/checkout/amend-basket.form` and `camunda/checkout/review-order.form`.
+2. Deploy `camunda/payment/payment-order-processing.bpmn` with `camunda/payment/enter-payment-details.form` and `camunda/payment/payment-declined.form`.
+3. Run `git restore camunda/shared/stock.json` so stock starts from the committed values.
+4. Start **only the checkout process**, with the variables in `camunda/checkout/test-data/sample-basket.json`.
+5. In Tasklist, open **Browse or search products**: the basket is already filled, so complete the task. Then open **Review and confirm order**, tick the confirmation box and complete the task.
+6. The call activity **Payment & Order Processing** starts the payment process automatically. In Tasklist, open **Enter payment details**, choose a payment method, keep the sandbox token `tok_visa_test` and complete the task.
+7. In Operate, the checkout instance shows **Called Instances: 1** and ends at **Checkout and payment finished**. The payment instance completes with `paymentStatus`, `transactionId`, `producerAmounts` and `marketplaceCommission`.
+
+To see the payment exception paths, use the token `tok_declined` (the customer can retry or cancel) or `tok_unavailable` (the payment is retried, then flagged for an administrator and the order is held). Recorded runs are in [`camunda/evidence/`](camunda/evidence/).
 
 `camunda/payment-service/payment-test.bpmn` is a small test process for the payment service on its own and is not part of the full flow.
 
@@ -90,8 +92,8 @@ From the repository root:
 (cd camunda/checkout/workers && node --test)
 (cd camunda/payment/workers && node --test)
 (cd camunda/payment-service && node --test)
+(cd camunda/stock-service && node --test)
 ```
-The stock service does not have unit tests yet.
 
 ## Key documents
 
@@ -100,6 +102,7 @@ The stock service does not have unit tests yet.
 - [Sprint 3 plan](project-management/sprint-3-plan.md)
 - [Product backlog (Jira)](https://live-team-oq9nzy44.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog)
 - [Camunda evidence](camunda/evidence/)
+- [Checkout Sprint 3 evidence: browse, amend and exception paths](camunda/evidence/checkout-sprint3/)
 - [Traceability check (T14)](docs/T14-Traceability-check.md)
 - [LESR evaluation (PW7)](docs/PW7-LESR-evaluation.md)
 
