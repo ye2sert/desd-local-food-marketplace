@@ -1,0 +1,92 @@
+Last login: Wed Dec  9 13:04:07 on ttys011
+mackenziesawers@Mackenzies-MacBook-Air ~ % cd documents/desd-local-food-marketplace
+mackenziesawers@Mackenzies-MacBook-Air desd-local-food-marketplace % clear
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+mackenziesawers@Mackenzies-MacBook-Air desd-local-food-marketplace % cd camunda/payment/workers && npm install && node worker.js
+
+up to date, audited 112 packages in 28s
+
+17 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+^C
+mackenziesawers@Mackenzies-MacBook-Air workers % node worker.js
+
+^C
+mackenziesawers@Mackenzies-MacBook-Air workers % node -e "console.time('load'); require('@camunda8/sdk'); console.timeEnd('load')"
+load: 52.598s
+mackenziesawers@Mackenzies-MacBook-Air workers % node worker.js
+Payment & Order Processing workers running – waiting for jobs...
+[create-order] ORD-1796823095588 for customer CUST-207
+[create-order] ORD-1796823095588 for customer CUST-207
+[create-order] ORD-1796823095589 for customer CUST-207
+[create-order] ORD-1796823095589 for customer CUST-207
+[create-order] ORD-1796823095589 for customer CUST-207
+[split-order-by-producer] ORD-1796823095589: 3 producer order(s)
+[split-order-by-producer] ORD-1796823095589: 3 producer order(s)
+[split-order-by-producer] ORD-1796823095588: 1 producer order(s)
+[split-order-by-producer] ORD-1796823095589: 3 producer order(s)
+[split-order-by-producer] ORD-1796823095588: 3 producer order(s)
+[create-order] ORD-1796823120319 for customer CUST-207
+[split-order-by-producer] ORD-1796823120319: 3 producer order(s)
+[send-order-confirmation] Order ORD-1796823120319 confirmed for CUST-207, total £30.25
+[update-stock] ORD-1796823120319: [
+  { productId: 'PRD-101', newQuantity: 19, available: true },
+  { productId: 'PRD-201', newQuantity: 13, available: true },
+  { productId: 'PRD-301', newQuantity: 9, available: true }
+]
+[calculate-commission] ORD-1796823120319: commission £1.51 (deducted-from-producer)
+[notify-producer] New order ORD-1796823120319-PROD-01 for Hollybush Farm: 1 x Seasonal vegetable box. Required by 2026-12-11T13:32:01.503Z.
+[notify-producer] New order ORD-1796823120319-PROD-02 for Chew Valley Dairy: 2 x Mature cheddar 400g. Required by 2026-12-11T13:32:01.503Z.
+[notify-producer] New order ORD-1796823120319-PROD-03 for Stokes Croft Bakery: 1 x Sourdough loaf. Required by 2026-12-11T13:32:01.503Z.
+[create-order] ORD-1796823128833 for customer CUST-207
+[split-order-by-producer] ORD-1796823128833: 1 producer order(s)
+[send-order-confirmation] Order ORD-1796823128833 confirmed for CUST-207, total £8.5
+[update-stock] ORD-1796823128833: [ { productId: 'PRD-301', newQuantity: 7, available: true } ]
+[calculate-commission] ORD-1796823128833: commission £0.43 (deducted-from-producer)
+[notify-producer] New order ORD-1796823128833-PROD-03 for Stokes Croft Bakery: 2 x Sourdough loaf. Required by 2026-12-11T13:32:09.923Z.
+[create-order] ORD-1796823136167 for customer CUST-207
+[split-order-by-producer] ORD-1796823136167: 3 producer order(s)
+[send-order-confirmation] Order ORD-1796823136167 confirmed for CUST-207, total £30.25
+[update-stock] ORD-1796823136167: [
+  { productId: 'PRD-101', newQuantity: 18, available: true },
+  { productId: 'PRD-201', newQuantity: 11, available: true },
+  { productId: 'PRD-301', newQuantity: 6, available: true }
+]
+[calculate-commission] ORD-1796823136167: commission £1.51 (deducted-from-producer)
+[notify-producer] New order ORD-1796823136167-PROD-01 for Hollybush Farm: 1 x Seasonal vegetable box. Required by 2026-12-11T13:32:19.372Z.
+[notify-producer] New order ORD-1796823136167-PROD-02 for Chew Valley Dairy: 2 x Mature cheddar 400g. Required by 2026-12-11T13:32:19.372Z.
+[notify-producer] New order ORD-1796823136167-PROD-03 for Stokes Croft Bakery: 1 x Sourdough loaf. Required by 2026-12-11T13:32:19.372Z.
+[create-order] ORD-1796823142512 for customer CUST-207
+[split-order-by-producer] ORD-1796823142512: 3 producer order(s)
+[create-order] ORD-1796823147839 for customer CUST-207
+[split-order-by-producer] ORD-1796823147839: 3 producer order(s)
+[flag-payment-for-admin] Order ORD-1796823147839 held: no reply from the payment gateway after retries – administrator to check payment status
+[notify-customer-payment-pending] Customer CUST-207 told payment for ORD-1796823147839 is pending
+^C
+mackenziesawers@Mackenzies-MacBook-Air workers % 
