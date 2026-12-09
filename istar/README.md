@@ -5,7 +5,7 @@
 | File | What it is |
 |---|---|
 | `SD.svg`, `SD.txt` | Strategic Dependency model (who relies on whom, for what) |
-| `SR.svg`, `SR.txt` | Strategic Rationale model (the Marketplace's reasoning, boundary opened) |
+| `SR.svg`, `SR.txt` | Strategic Rationale model (the reasoning of all four actors, boundaries opened) |
 | `README.md` | This file |
  
 Both models were drawn in the piStar tool (iStar 2.0): https://www.cin.ufpe.br/~jhcp/pistar/tool/. The `.svg` files are the exported pictures. The `.txt` files are the saved models. To open one, go to the piStar tool, choose Load Model and pick the `.txt` file. To change a model, edit it in piStar, then save it and export the SVG again.
@@ -39,7 +39,7 @@ The Week 12 lecture teaches classic i*. The lab says piStar uses iStar 2.0, so t
  
 Shapes: circle is an actor, rounded capsule is a goal, hexagon is a task, rectangle is a resource, wavy shape is a quality.
  
-One iStar 2.0 rule changes the SR: an element that is refined cannot be the depender in a dependency. So dependencies where the Marketplace relies on someone attach to the lowest-level tasks, for example "Take card payment" rather than "Payment taken".
+One iStar 2.0 rule changes the SR: an element that is refined cannot be the depender in a dependency. So dependencies where an actor relies on someone attach to its lowest-level tasks, for example "Take card payment" rather than "Payment taken", and "Go to checkout" for the Customer.
  
 ## 5. Strategic Dependency model (SD)
  
@@ -63,6 +63,25 @@ Four actors: **Customer**, **Local Food Marketplace**, **Payment gateway (sandbo
 | Marketplace | Up-to-date stock levels (resource) | Producer |
  
 Read each row as: "the depender depends on the dependee for the dependum".
+
+The SD shows the actors with their insides hidden. In the SR the same 14 dependencies attach to the elements inside each actor:
+
+| Dependum | Depender (inside its actor) | Dependee (inside its actor) |
+|---|---|---|
+| Stock availability confirmed | Customer: Go to checkout | Marketplace: Check stock |
+| Amend the order | Marketplace: Check stock | Customer: Amend basket |
+| Delivery or collection time | Customer: Receive or collect the food | Marketplace: Order handed over |
+| Confirm the purchase | Marketplace: Create and split order | Customer: Review and confirm the purchase |
+| Order confirmed | Customer: Receive order confirmation | Marketplace: Confirm order to customer |
+| Payment details | Marketplace: Take card payment | Customer: Enter payment details |
+| Payment decision made | Marketplace: Take card payment | Payment gateway: Payment approved or declined |
+| Payment status | Marketplace: Take card payment | Payment gateway: Look up the payment |
+| Payment request | Payment gateway: Check the payment | Marketplace: Take card payment |
+| Adequate notice (48 hours) | Producer: Prepare the products | Marketplace: Producer gets adequate notice (48 hours) |
+| Order details | Producer: Read the order | Marketplace: Show order in producer's list |
+| Order prepared for handover | Marketplace: Arrange delivery | Producer: Prepare the products |
+| Hand over order to customer | Marketplace: Arrange collection | Producer: Hand over at the farm |
+| Up-to-date stock levels | Marketplace: Stock levels | Producer: Update stock levels |
  
 ## 6. Strategic Rationale model (SR)
  
@@ -72,11 +91,19 @@ Each of the three goals is OR-refined into two ways of reaching it. Payment take
  
 Two qualities sit alongside these choices: "Producer gets adequate notice (48 hours)" and "Every producer can be reached". Showing the order in the producer's list makes notice better (A2) but hurts reachability, because the case says some producers use only email or phone. Emailing or phoning the order makes reachability better but hurts notice (A2). Neither option satisfies both qualities, so the group needs to decide this trade-off with evidence.
  
-The Customer, Payment gateway and Producer dependencies attach to the internal element that needs them (see the rule in section 4).
+All four actors are expanded in the SR. The three new boundaries are drawn from the strategic BPMN pools (Customer, Local producers, Payment gateway (sandbox)) and the case study. T20 added no new dependency. Any change to the SD is a separate task (T22).
+
+**Customer.** The root task is "Buy local food from one or more producers". It is AND-refined into the customer's own steps: Browse or search products, Add products to basket, Go to checkout, Amend basket (only if items are short), Review and confirm the purchase, Enter payment details, Receive order confirmation, and Receive or collect the food. Each Customer dependency now starts or ends at one of these steps. For example, "Go to checkout" depends on the Marketplace for "Stock availability confirmed", and "Enter payment details" is what the Marketplace's "Take card payment" depends on for "Payment details".
+
+**Producer.** The root task is "Supply customer orders". It is AND-refined into Read the order, Prepare the products, Update stock levels, and the goal "Order handed over to the customer". That goal is OR-refined into two ways: Deliver to customer (A4) or Hand over at the farm (A3). "Prepare the products" is what depends on the Marketplace for the 48-hour notice, because the case says producers need at least 48 hours to prepare. "Update stock levels" is what the Marketplace's "Up-to-date stock levels" depends on.
+
+**Payment gateway (sandbox).** The root task is "Handle payment requests (sandbox)". It is AND-refined into Check the payment, the goal "Payment approved or declined", and Look up the payment (on a status enquiry). The goal is OR-refined into Approve the payment or Decline the payment. "Check the payment" is what depends on the Marketplace for the "Payment request". The goal and "Look up the payment" are what the Marketplace relies on for "Payment decision made" and "Payment status".
+
+No new qualities were added for these three actors, because the sources give no further trade-off for them. The Marketplace's two qualities and the Make and Hurt links are as before. The dependencies attach to the inner elements as listed in section 5.
  
 ## 7. Assumptions to validate
  
-A1 is PayPal as an alternative payment means. The case only names the Stripe and PayPal sandboxes; the alternative itself comes from teacher feedback. A2 is the Make and Hurt effects on the 48-hour notice quality. This is the group's judgement, not a case fact. A3 is that the customer can collect straight from the producer. This comes from teacher feedback, and the case does not state it.
+A1 is PayPal as an alternative payment means. The case only names the Stripe and PayPal sandboxes; the alternative itself comes from teacher feedback. A2 is the Make and Hurt effects on the 48-hour notice quality. This is the group's judgement, not a case fact. A3 is that the customer can collect straight from the producer. This comes from teacher feedback, and the case does not state it. A4 is that the producer delivers the order to the customer. The strategic BPMN shows this, but the case does not say who delivers, so the group should confirm it.
  
 ## 8. Link to the BPMN and Camunda models
  
