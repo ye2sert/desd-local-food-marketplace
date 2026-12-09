@@ -101,8 +101,8 @@ Planned points are only a guide. The signed Contribution Matrix (PW8) will refle
 ## Decisions needed at Sprint 3 planning
 - **One name for each actor** across i*, strategic BPMN, operational BPMN and Camunda (T14 finding F1): the marketplace and the payment service. **Decided:** the agreed names are used in all models (F1 fixed in T14).
 - **Physical handover** (delivery and collection by producers): automate in Camunda, or mark as strategic-only and out of scope (T14 finding F5). **Decided:** strategic-only; physical delivery is out of scope for Camunda (F5 recorded in T14).
-- **Commission model:** confirm with the module team that the 5% commission is deducted from the producer's amount. **Still open:** the workers deduct it from the producer's amount; not yet confirmed with the module team (listed as a gap in PW7).
-- **Payment status check (T14 finding F6):** an automated status call, or an administrator checks the payment status after the retries. **To be agreed by the group.**
+- **Commission model:** confirm with the module team that the 5% commission is deducted from the producer's amount. **Decided:** the brief sets the 5% commission, and it is deducted from each producer's amount, calculated per producer in whole pence (US10, tested in PW9).
+- **Payment status check (T14 finding F6):** an automated status call, or an administrator checks the payment status after the retries. **Decided:** after 3 tries an administrator is flagged to check the payment status and the customer is told the payment is pending (US8, PW9 test T7).
 
 ## Dependencies
 - T24 (payment service responses) comes before US7 and US8 can be tested.
